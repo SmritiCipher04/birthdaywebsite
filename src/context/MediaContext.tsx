@@ -131,8 +131,8 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
 
   const photos = [...bundledPhotos, ...uploadedPhotos]
   const videos = [...bundledVideos, ...uploadedVideos]
-  const audios = [...bundledAudios, ...uploadedAudios]
-  const surpriseVideos = [...bundledSurprise, ...uploadedSurprise]
+  const audios = bundledAudios.length > 0 ? bundledAudios : uploadedAudios
+  const surpriseVideos = bundledSurprise.length > 0 ? bundledSurprise : uploadedSurprise
 
   return (
     <MediaContext.Provider
