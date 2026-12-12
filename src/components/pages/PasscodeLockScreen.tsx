@@ -155,9 +155,14 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
             {/* Right Half: Crumpled Torn Sky-Blue Paper + Passcode Boxes + Keypad */}
             <div className="md:col-span-6 bg-crumpled-sky md:torn-left-edge flex flex-col items-center justify-center p-6 sm:p-9 relative">
               <div className="w-full max-w-xs flex flex-col items-center space-y-5">
-                <h1 className="font-sticker text-2xl sm:text-3xl font-bold text-white drop-shadow-sm tracking-wide">
-                  Enter a passcode
-                </h1>
+                <div className="text-center space-y-1">
+                  <h1 className="font-sticker text-2xl sm:text-3xl font-bold text-white drop-shadow-sm tracking-wide">
+                    Enter a passcode
+                  </h1>
+                  <p className="font-hand text-xl text-white/95 font-bold drop-shadow-sm">
+                    Hint: our special dates 🩵
+                  </p>
+                </div>
 
                 {/* 6 Passcode Boxes */}
                 <div className="grid grid-cols-6 gap-2 w-full max-w-[290px]">
