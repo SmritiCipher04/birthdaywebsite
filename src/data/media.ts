@@ -35,22 +35,22 @@ export interface AudioItem {
 export const CUSTOM_CAPTIONS: Record<string, string> = {}
 
 const photoModules = import.meta.glob<string>(
-  '/src/assets/media/photos/*.{png,jpg,jpeg,webp,gif,avif,PNG,JPG,JPEG,WEBP,GIF}',
+  '/src/assets/media/photos/*.{png,jpg,jpeg,webp,gif,avif,PNG,JPG,JPEG,WEBP,GIF,AVIF}',
   { eager: true, import: 'default' }
 )
 
 const videoModules = import.meta.glob<string>(
-  '/src/assets/media/videos/*.{mp4,webm,mov,m4v,MP4,WEBM,MOV}',
+  '/src/assets/media/videos/*.{mp4,webm,mov,m4v,MP4,WEBM,MOV,M4V}',
   { eager: true, import: 'default' }
 )
 
 const audioModules = import.meta.glob<string>(
-  '/src/assets/media/audio/*.{mp3,wav,m4a,ogg,aac,webm,MP3,WAV,M4A,OGG}',
+  '/src/assets/media/audio/*.{mp3,wav,m4a,ogg,aac,webm,flac,MP3,WAV,M4A,OGG,AAC,WEBM}',
   { eager: true, import: 'default' }
 )
 
 const surpriseVideoModules = import.meta.glob<string>(
-  '/src/assets/media/surprise/*.{mp4,webm,mov,m4v,MP4,WEBM,MOV}',
+  '/src/assets/media/surprise/*.{mp4,webm,mov,m4v,MP4,WEBM,MOV,M4V}',
   { eager: true, import: 'default' }
 )
 

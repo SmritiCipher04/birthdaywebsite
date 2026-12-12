@@ -14,6 +14,8 @@ import {
   Trash2,
   Maximize2,
   Music,
+  Download,
+  Globe,
 } from 'lucide-react'
 import { useMedia } from '@/context/MediaContext'
 import { birthdayAudio } from '@/utils/sound'
@@ -452,18 +454,34 @@ export function BonusGiftSection({ onNext }: { onNext: () => void }) {
                       </button>
                     </div>
 
-                    {currentAudio.source === 'uploaded' && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAudioPlaying(false)
-                          void removeMedia('audio', currentAudio.id)
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-100 cursor-pointer"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Remove
-                      </button>
+                    {currentAudio.source === 'uploaded' ? (
+                      <div className="flex items-center gap-1.5">
+                        <a
+                          href={currentAudio.src}
+                          download={`${(currentAudio.title || 'jay-voice-note').replace(/\s+/g, '-')}.webm`}
+                          className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1 text-[11px] font-bold text-sky-700 border border-sky-200 hover:bg-sky-100 cursor-pointer"
+                          title="Download so you can place it in src/assets/media/audio/ for all devices"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Download
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAudioPlaying(false)
+                            void removeMedia('audio', currentAudio.id)
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-100 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Remove
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 border border-emerald-200">
+                        <Globe className="h-3.5 w-3.5" />
+                        Saved Permanently 🌐
+                      </span>
                     )}
                   </div>
 
@@ -658,7 +676,7 @@ export function BonusGiftSection({ onNext }: { onNext: () => void }) {
                         </button>
                       </div>
 
-                      {currentVideo.source === 'uploaded' && (
+                      {currentVideo.source === 'uploaded' ? (
                         <button
                           type="button"
                           onClick={() => {
@@ -670,6 +688,11 @@ export function BonusGiftSection({ onNext }: { onNext: () => void }) {
                           <Trash2 className="h-3.5 w-3.5" />
                           Remove
                         </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 border border-emerald-200">
+                          <Globe className="h-3.5 w-3.5" />
+                          Saved Permanently 🌐
+                        </span>
                       )}
                     </div>
                   </div>
