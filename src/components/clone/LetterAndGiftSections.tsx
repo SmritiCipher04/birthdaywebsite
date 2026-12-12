@@ -10,6 +10,7 @@ import {
   Video,
   Maximize2,
   Music,
+  Download,
 } from 'lucide-react'
 import { useMedia } from '@/context/MediaContext'
 import { birthdayAudio } from '@/utils/sound'
@@ -360,28 +361,39 @@ export function BonusGiftSection({ onNext }: { onNext: () => void }) {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={toggleAudioPlay}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-sky-400 to-cyan-500 px-5 py-2 text-xs font-bold text-white shadow hover:brightness-105 cursor-pointer"
-                  >
-                    {audioPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}
-                    {audioPlaying ? 'Pause' : 'Play Voice / Song'}
-                  </button>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={toggleAudioPlay}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-sky-400 to-cyan-500 px-5 py-2 text-xs font-bold text-white shadow hover:brightness-105 cursor-pointer"
+                    >
+                      {audioPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}
+                      {audioPlaying ? 'Pause' : 'Play Voice / Song'}
+                    </button>
 
-                  <button
-                    type="button"
-                    aria-label={audioMuted ? 'Unmute' : 'Mute'}
-                    onClick={() => {
-                      if (!audioRef.current) return
-                      audioRef.current.muted = !audioRef.current.muted
-                      setAudioMuted(audioRef.current.muted)
-                    }}
-                    className="rounded-full bg-white p-2 text-sky-700 border border-sky-200 hover:bg-sky-100 cursor-pointer"
+                    <button
+                      type="button"
+                      aria-label={audioMuted ? 'Unmute' : 'Mute'}
+                      onClick={() => {
+                        if (!audioRef.current) return
+                        audioRef.current.muted = !audioRef.current.muted
+                        setAudioMuted(audioRef.current.muted)
+                      }}
+                      className="rounded-full bg-white p-2 text-sky-700 border border-sky-200 hover:bg-sky-100 cursor-pointer"
+                    >
+                      {audioMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                    </button>
+                  </div>
+
+                  <a
+                    href={currentAudio.src}
+                    download={`${(currentAudio.title || 'jay-birthday-audio').replace(/\s+/g, '-')}.mp3`}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-sky-700 border border-sky-200 shadow-sm hover:bg-sky-50 cursor-pointer transition"
                   >
-                    {audioMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                  </button>
+                    <Download className="h-3.5 w-3.5 text-sky-500" />
+                    Download Audio
+                  </a>
                 </div>
 
                 {audios.length > 1 && (
