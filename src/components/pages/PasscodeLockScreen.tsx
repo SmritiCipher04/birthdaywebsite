@@ -111,6 +111,10 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
 
             <ConfusedPuppy size={205} />
 
+            <p className="font-hand text-2xl sm:text-3xl text-sky-700 font-bold">
+              Hint: &ldquo;our special dates&rdquo; 🩵
+            </p>
+
             <motion.button
               type="button"
               whileHover={{ scale: 1.07 }}
@@ -157,7 +161,7 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
                     Enter a passcode
                   </h1>
                   <p className="font-hand text-xl text-white/95 font-bold drop-shadow-sm">
-                    Hint: our special dates 🩵
+                    Hint: &ldquo;our special dates&rdquo; 🩵
                   </p>
                 </div>
 
@@ -235,7 +239,7 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
                   className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold text-sky-800 shadow-sm hover:bg-white transition cursor-pointer"
                 >
                   <KeyRound className="h-3 w-3 text-sky-600" />
-                  <span>6-digit PIN · Change PIN</span>
+                  <span>Hint: &ldquo;our special dates&rdquo; · Change PIN</span>
                 </button>
               </div>
 
