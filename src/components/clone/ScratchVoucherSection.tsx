@@ -20,17 +20,17 @@ export function ScratchVoucherSection({ onNext }: ScratchVoucherSectionProps) {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    const grad = ctx.createLinearGradient(0, 0, 320, 180)
+    const grad = ctx.createLinearGradient(0, 0, 360, 210)
     grad.addColorStop(0, '#7dd3fc')
     grad.addColorStop(0.5, '#38bdf8')
     grad.addColorStop(1, '#0284c7')
 
     ctx.fillStyle = grad
-    ctx.fillRect(0, 0, 320, 180)
-    ctx.font = 'bold 15px "Plus Jakarta Sans", sans-serif'
+    ctx.fillRect(0, 0, 360, 210)
+    ctx.font = 'bold 16px "Plus Jakarta Sans", sans-serif'
     ctx.fillStyle = '#ffffff'
     ctx.textAlign = 'center'
-    ctx.fillText('★ SCRATCH FOR YOUR REWARD ★', 160, 95)
+    ctx.fillText('★ SCRATCH FOR YOUR REWARD ★', 180, 110)
 
     let drawing = false
     let clearedStrokes = 0
@@ -123,19 +123,19 @@ export function ScratchVoucherSection({ onNext }: ScratchVoucherSectionProps) {
         </p>
 
         {/* Scratch Card Container */}
-        <div className="relative w-full max-w-[320px] h-[180px] mx-auto my-7 rounded-2xl overflow-hidden shadow-xl">
+        <div className="relative w-full max-w-[360px] h-[210px] mx-auto my-7 rounded-2xl overflow-hidden shadow-xl">
           <div className="absolute inset-0 bg-gradient-to-br from-white to-sky-100 flex flex-col items-center justify-center p-4 border-2 border-dashed border-sky-400 rounded-2xl">
-            <h4 className="text-sky-700 text-lg font-extrabold mb-1.5">
-              🎉 YOU WON: FREE TREAT! 🍕
+            <h4 className="text-sky-700 text-xs sm:text-sm font-extrabold mb-1.5 leading-snug">
+              🎉 YOU HAVE GOT A VOUCHER OF UNLIMITTED KISSES, CUDDLES, HUGGSSSS AND MY CHEEKS FOREVER
             </h4>
-            <p className="text-sky-900 text-xs sm:text-sm leading-relaxed font-semibold">
-              Congratulations Jay! You are officially entitled to a grand birthday celebration &amp; treat on 13th December Night! 😋🎂🍨🧋
+            <p className="text-sky-900 text-xs sm:text-sm leading-snug font-extrabold">
+              AND YOU HAVE GOT WHOLE ME WITH YOU FOREVER AND I LOVE YOU SO MUCH 🩵💋
             </p>
           </div>
           <canvas
             ref={canvasRef}
-            width={320}
-            height={180}
+            width={360}
+            height={210}
             className="absolute inset-0 w-full h-full cursor-crosshair touch-none"
           />
         </div>
