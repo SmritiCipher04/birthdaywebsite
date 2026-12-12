@@ -1,45 +1,39 @@
-import { useState, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { MoreHorizontal, Music, Pause, Images, Lock, LayoutGrid, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Images, Lock } from 'lucide-react'
 import { MediaProvider, useMedia } from '@/context/MediaContext'
-import { PAGES_META } from '@/components/NavigationDock'
+import {
+  StarsCanvas,
+  CursorSparkles,
+  FloatingBearsLayer,
+} from '@/components/CloneAmbientLayer'
+import { PortalLockSection } from '@/components/clone/PortalLockSection'
+import { CelebrationGallerySection } from '@/components/clone/CelebrationGallerySection'
+import { ScratchVoucherSection } from '@/components/clone/ScratchVoucherSection'
+import {
+  LetterBoundSection,
+  BonusGiftSection,
+} from '@/components/clone/LetterAndGiftSections'
+import { CakeFinaleSection } from '@/components/clone/CakeFinaleSection'
 import { MediaStudioModal } from '@/components/MediaStudioModal'
 import { LightboxModal } from '@/components/LightboxModal'
 import { VideoPlayerModal } from '@/components/VideoPlayerModal'
-import { PasscodeLockScreen } from '@/components/pages/PasscodeLockScreen'
-import { IntroPuppyFlow } from '@/components/pages/IntroPuppyFlow'
-import { DigitalCameraHeroPage } from '@/components/pages/DigitalCameraHeroPage'
-import { InteractiveItemHubPage } from '@/components/pages/InteractiveItemHubPage'
-import { MemoriesSearchPage } from '@/components/pages/MemoriesSearchPage'
-import { MusicAndVideosPage } from '@/components/pages/MusicAndVideosPage'
-import { Page2Celebration } from '@/components/pages/Page2Celebration'
-import { LetterTornPaperPage } from '@/components/pages/LetterTornPaperPage'
-import { FinalWishSurprisePage } from '@/components/pages/FinalWishSurprisePage'
 import { VideoItem } from '@/data/media'
 import { birthdayAudio } from '@/utils/sound'
 
-const PAGE_VARIANTS = {
-  enter: (direction: number) => ({
-    x: direction > 0 ? 50 : -50,
-    opacity: 0,
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-  },
-  exit: (direction: number) => ({
-    x: direction > 0 ? -50 : 50,
-    opacity: 0,
-  }),
-}
+type CloneView = 'portal' | 'celebration' | 'scratch' | 'letter' | 'bonus' | 'cake'
 
-function ScrapbookExperience() {
+const VIEW_STEPS: Array<{ id: CloneView; label: string }> = [
+  { id: 'celebration', label: 'Memories' },
+  { id: 'scratch', label: 'Voucher' },
+  { id: 'letter', label: 'Letter' },
+  { id: 'bonus', label: 'Surprise' },
+  { id: 'cake', label: 'Cake' },
+]
+
+function ClonedBirthdayApp() {
   const { photos, videos, setStudioOpen } = useMedia()
-  const [isUnlocked, setIsUnlocked] = useState(false)
-  const [pageIndex, setPageIndex] = useState(0)
-  const [direction, setDirection] = useState(1)
-  const [isOverview, setIsOverview] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [activeView, setActiveView] = useState<CloneView>('portal')
   const [musicPlaying, setMusicPlaying] = useState(false)
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null)
@@ -48,273 +42,130 @@ function ScrapbookExperience() {
     return birthdayAudio.subscribe(setMusicPlaying)
   }, [])
 
-  const goToPage = useCallback(
-    (nextIdx: number) => {
-      if (nextIdx < 0 || nextIdx >= PAGES_META.length) return
-      setDirection(nextIdx >= pageIndex ? 1 : -1)
-      setPageIndex(nextIdx)
-      setIsOverview(false)
-      setMenuOpen(false)
-      birthdayAudio.playPageTurn()
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    },
-    [pageIndex]
-  )
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!isUnlocked || lightboxIdx !== null || activeVideo !== null) return
-      const tag = (e.target as HTMLElement)?.tagName
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return
-      if (e.key === 'ArrowRight') goToPage(pageIndex + 1)
-      if (e.key === 'ArrowLeft') goToPage(pageIndex - 1)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [isUnlocked, pageIndex, goToPage, lightboxIdx, activeVideo])
+  const goTo = (view: CloneView) => {
+    setActiveView(view)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const openLightboxSafe = (idx: number) => {
     if (photos.length === 0) return
     setLightboxIdx(Math.min(idx, photos.length - 1))
   }
 
-  const renderCurrentPage = () => {
-    switch (pageIndex) {
-      case 0:
-        return <IntroPuppyFlow onContinue={() => goToPage(1)} />
-      case 1:
-        return (
-          <DigitalCameraHeroPage
-            onNext={() => goToPage(2)}
-            onOpenLightbox={openLightboxSafe}
-          />
-        )
-      case 2:
-        return (
-          <InteractiveItemHubPage
-            onOpenMemories={() => goToPage(3)}
-            onOpenMusicVideos={() => goToPage(4)}
-            onOpenCake={() => goToPage(5)}
-            onOpenLetter={() => goToPage(6)}
-            onNext={() => goToPage(3)}
-          />
-        )
-      case 3:
-        return (
-          <MemoriesSearchPage
-            onOpenLightbox={openLightboxSafe}
-            onSelectVideo={setActiveVideo}
-            onBackToHub={() => goToPage(2)}
-            onNext={() => goToPage(4)}
-          />
-        )
-      case 4:
-        return (
-          <MusicAndVideosPage
-            onSelectVideo={setActiveVideo}
-            onBackToHub={() => goToPage(2)}
-            onNext={() => goToPage(6)}
-          />
-        )
-      case 5:
-        return (
-          <Page2Celebration
-            onBackToHub={() => goToPage(2)}
-            onNext={() => goToPage(6)}
-          />
-        )
-      case 6:
-        return (
-          <LetterTornPaperPage
-            onBackToHub={() => goToPage(2)}
-            onNext={() => goToPage(7)}
-          />
-        )
-      case 7:
-        return <FinalWishSurprisePage onBackToHub={() => goToPage(2)} />
-      default:
-        return null
-    }
-  }
-
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-sky-stripes">
-      {/* Ultra-minimal floating corner controls (matches the tiny "..." pill in Screenshot 2!) */}
-      <div className="fixed top-3 right-3 z-40 flex items-center gap-1.5">
-        {isUnlocked && (
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
-            onClick={() => {
-              birthdayAudio.playPop(640)
-              setStudioOpen(true)
-            }}
-            title="Add Jay's Photos & Videos"
-            className="inline-flex items-center gap-1 rounded-full bg-sky-900/55 hover:bg-sky-900/75 text-white backdrop-blur-md px-2.5 py-1.5 text-xs font-bold shadow cursor-pointer transition"
-          >
-            <Images className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">+ Media</span>
-            <span className="rounded-full bg-white/25 px-1.5 text-[10px]">
-              {photos.length + videos.length}
-            </span>
-          </motion.button>
+    <div className="relative min-h-screen w-full">
+      <StarsCanvas />
+      <CursorSparkles />
+      <FloatingBearsLayer />
+
+      {/* Top-Right Spinning Music Disc + Subtle Controls (cloned from .music-disk-btn) */}
+      <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
+        {activeView !== 'portal' && (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                birthdayAudio.playPop(640)
+                setStudioOpen(true)
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/85 backdrop-blur-md border border-sky-200 px-3 py-2 text-xs font-bold text-sky-800 shadow-md hover:bg-white cursor-pointer transition"
+              title="Add Jay's Photos & Videos"
+            >
+              <Images className="h-3.5 w-3.5 text-sky-500" />
+              <span className="hidden sm:inline">Add Photos/Videos</span>
+              <span className="rounded-full bg-sky-100 px-1.5 text-[10px] text-sky-700">
+                {photos.length + videos.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                birthdayAudio.playPop(500)
+                goTo('portal')
+              }}
+              aria-label="Lock portal"
+              title="Lock portal"
+              className="w-10 h-10 rounded-full bg-white/85 backdrop-blur-md border border-sky-200 flex items-center justify-center text-sky-700 shadow-md hover:bg-white cursor-pointer transition"
+            >
+              <Lock className="h-4 w-4" />
+            </button>
+          </>
         )}
 
-        <motion.button
+        <button
           type="button"
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.92 }}
           onClick={() => birthdayAudio.toggleMusic()}
+          title="Play / Pause Music"
           aria-label={musicPlaying ? 'Pause music' : 'Play music'}
-          title={musicPlaying ? 'Pause music' : 'Play music'}
-          className="inline-flex items-center justify-center rounded-full bg-sky-900/55 hover:bg-sky-900/75 text-white backdrop-blur-md p-1.5 shadow cursor-pointer transition"
+          className={`w-12 h-12 rounded-full border-2 border-white flex items-center justify-center shadow-lg cursor-pointer backdrop-blur-md transition-transform hover:scale-105 ${
+            musicPlaying ? 'animate-disk' : ''
+          }`}
+          style={{
+            background:
+              'linear-gradient(145deg, rgba(255,255,255,0.92), rgba(186,230,253,0.75), rgba(56,189,248,0.45))',
+          }}
         >
-          {musicPlaying ? <Pause className="h-3.5 w-3.5 animate-pulse" /> : <Music className="h-3.5 w-3.5" />}
-        </motion.button>
-
-        {isUnlocked && (
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label="Open scrapbook menu"
-            className="inline-flex items-center justify-center rounded-full bg-sky-900/55 hover:bg-sky-900/75 text-white backdrop-blur-md p-1.5 shadow cursor-pointer transition"
-          >
-            {menuOpen ? <X className="h-3.5 w-3.5" /> : <MoreHorizontal className="h-3.5 w-3.5" />}
-          </motion.button>
-        )}
+          <span className="text-xl">{musicPlaying ? '🎶' : '🎵'}</span>
+        </button>
       </div>
 
-      {/* Compact Popover Menu when "..." is clicked */}
-      <AnimatePresence>
-        {menuOpen && isUnlocked && (
-          <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.95 }}
-            className="fixed top-12 right-3 z-50 w-56 rounded-2xl bg-white/95 backdrop-blur-md border-2 border-sky-200 shadow-2xl p-2 space-y-1"
-          >
-            <div className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-500">
-              Pages ({pageIndex + 1}/{PAGES_META.length})
-            </div>
-            {PAGES_META.map((p, idx) => (
+      {/* Main Content Wrapper */}
+      <main className="relative z-10 w-full min-h-screen flex flex-col items-center justify-start pt-16 pb-12 px-2">
+        {activeView !== 'portal' && (
+          <div className="flex flex-wrap items-center justify-center gap-1.5 mb-2">
+            {VIEW_STEPS.map((step) => (
               <button
-                key={p.id}
+                key={step.id}
                 type="button"
-                onClick={() => goToPage(idx)}
-                className={`w-full flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                  idx === pageIndex
-                    ? 'bg-sky-500 text-white'
-                    : 'text-sky-800 hover:bg-sky-100'
+                onClick={() => {
+                  birthdayAudio.playPageTurn()
+                  goTo(step.id)
+                }}
+                className={`rounded-full px-3.5 py-1 text-xs font-bold transition cursor-pointer ${
+                  activeView === step.id
+                    ? 'bg-sky-500 text-white shadow'
+                    : 'bg-white/75 text-sky-800 border border-sky-200 hover:bg-white'
                 }`}
               >
-                <span>
-                  {p.emoji} {p.title}
-                </span>
-                <span className="opacity-70">{idx + 1}</span>
+                {step.label}
               </button>
             ))}
-            <div className="border-t border-sky-100 pt-1 mt-1 space-y-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOverview((v) => !v)
-                  setMenuOpen(false)
-                }}
-                className="w-full flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-bold text-sky-700 hover:bg-sky-100 cursor-pointer"
-              >
-                <LayoutGrid className="h-3.5 w-3.5" />
-                {isOverview ? 'Back to Slide' : 'All Pages Grid'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsUnlocked(false)
-                  setIsOverview(false)
-                  setMenuOpen(false)
-                  setPageIndex(0)
-                }}
-                className="w-full flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-bold text-sky-700 hover:bg-sky-100 cursor-pointer"
-              >
-                <Lock className="h-3.5 w-3.5" />
-                Lock Scrapbook
-              </button>
-            </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
 
-      {/* Full-Bleed Slides */}
-      <main className="w-full min-h-screen">
         <AnimatePresence mode="wait">
-          {!isUnlocked ? (
-            <motion.section
-              key="passcode-gate"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="w-full min-h-screen"
-            >
-              <PasscodeLockScreen
-                onUnlock={() => {
-                  setIsUnlocked(true)
-                  setPageIndex(0)
-                }}
+          <motion.div
+            key={activeView}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.35 }}
+            className="w-full flex justify-center"
+          >
+            {activeView === 'portal' && (
+              <PortalLockSection onUnlock={() => goTo('celebration')} />
+            )}
+            {activeView === 'celebration' && (
+              <CelebrationGallerySection
+                onOpenLightbox={openLightboxSafe}
+                onSelectVideo={setActiveVideo}
+                onNext={() => goTo('scratch')}
               />
-            </motion.section>
-          ) : isOverview ? (
-            <motion.div
-              key="overview-grid"
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97 }}
-              className="min-h-screen w-full p-6 sm:p-10 max-w-5xl mx-auto flex flex-col justify-center space-y-5"
-            >
-              <div className="text-center space-y-1">
-                <h2 className="font-script text-4xl sm:text-5xl text-sky-700">
-                  Jay&apos;s Birthday Pages 🎀
-                </h2>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {PAGES_META.map((page, idx) => (
-                  <motion.button
-                    key={page.id}
-                    type="button"
-                    whileHover={{ y: -5, scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => goToPage(idx)}
-                    className="rounded-2xl bg-white/90 p-5 text-left border-2 border-sky-200 shadow-lg cursor-pointer flex flex-col justify-between min-h-[140px]"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-3xl">{page.emoji}</span>
-                      <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-700">
-                        {idx + 1}
-                      </span>
-                    </div>
-                    <h3 className="font-script text-3xl text-sky-700 mt-3">{page.title}</h3>
-                  </motion.button>
-                ))}
-              </div>
-            </motion.div>
-          ) : (
-            <AnimatePresence mode="wait" custom={direction}>
-              <motion.section
-                key={pageIndex}
-                custom={direction}
-                variants={PAGE_VARIANTS}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
-                className="w-full min-h-screen"
-              >
-                {renderCurrentPage()}
-              </motion.section>
-            </AnimatePresence>
-          )}
+            )}
+            {activeView === 'scratch' && (
+              <ScratchVoucherSection onNext={() => goTo('letter')} />
+            )}
+            {activeView === 'letter' && (
+              <LetterBoundSection onNext={() => goTo('bonus')} />
+            )}
+            {activeView === 'bonus' && (
+              <BonusGiftSection onNext={() => goTo('cake')} />
+            )}
+            {activeView === 'cake' && (
+              <CakeFinaleSection onRestart={() => goTo('celebration')} />
+            )}
+          </motion.div>
         </AnimatePresence>
       </main>
 
@@ -336,7 +187,7 @@ function ScrapbookExperience() {
 export default function App() {
   return (
     <MediaProvider>
-      <ScrapbookExperience />
+      <ClonedBirthdayApp />
     </MediaProvider>
   )
 }
