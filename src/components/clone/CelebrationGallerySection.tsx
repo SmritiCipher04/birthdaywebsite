@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ImagePlus, Video, Play, Sparkles, Trash2 } from 'lucide-react'
+import { ImagePlus, Video, Play, Sparkles, Loader2 } from 'lucide-react'
 import { useMedia } from '@/context/MediaContext'
 import { VideoItem } from '@/data/media'
 import { birthdayAudio } from '@/utils/sound'
@@ -34,7 +34,7 @@ export function CelebrationGallerySection({
   onSelectVideo,
   onNext,
 }: CelebrationGallerySectionProps) {
-  const { photos, videos, addPhotos, addVideos, removeMedia, setStudioOpen } = useMedia()
+  const { photos, videos, isSyncing, addPhotos, addVideos, setStudioOpen } = useMedia()
   const [flippedTraits, setFlippedTraits] = useState<Record<number, boolean>>({})
   const [flippedPhotos, setFlippedPhotos] = useState<Record<string, boolean>>({})
   const photoRef = useRef<HTMLInputElement>(null)
@@ -163,6 +163,13 @@ export function CelebrationGallerySection({
             </button>
           </div>
 
+          {isSyncing && (
+            <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 border border-sky-200 px-4 py-1.5 text-xs font-bold text-sky-700 animate-pulse">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              Saving permanently for Jay... ☁️
+            </div>
+          )}
+
           {/* 3-Column Photo Flip Cards (cloned from .photo-flip-grid) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-5">
             {photoSlots.map((photo, idx) => {
@@ -204,21 +211,6 @@ export function CelebrationGallerySection({
                     <div className="flip-back relative flex items-center justify-center bg-sky-50">
                       {photo ? (
                         <>
-                          {photo.source !== 'folder' && (
-                            <button
-                              type="button"
-                              aria-label="Remove photo"
-                              title="Remove this photo"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                birthdayAudio.playPop(420)
-                                void removeMedia('photo', photo.id)
-                              }}
-                              className="absolute top-2.5 right-2.5 z-20 rounded-full bg-white/90 p-2 text-rose-500 shadow-md border border-rose-100 hover:bg-rose-500 hover:text-white transition cursor-pointer"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          )}
                           <img
                             src={photo.src}
                             alt={photo.caption || `Jay memory ${idx + 1}`}
@@ -258,21 +250,6 @@ export function CelebrationGallerySection({
                     }}
                     className="relative rounded-2xl bg-white p-2.5 border border-sky-200 shadow-md text-left cursor-pointer group"
                   >
-                    {v.source !== 'folder' && (
-                      <button
-                        type="button"
-                        aria-label="Remove video"
-                        title="Remove this video"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          birthdayAudio.playPop(420)
-                          void removeMedia('video', v.id)
-                        }}
-                        className="absolute top-4 right-4 z-20 rounded-full bg-white/90 p-1.5 text-rose-500 shadow-md border border-rose-100 hover:bg-rose-500 hover:text-white transition cursor-pointer"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    )}
                     <div className="relative aspect-video rounded-xl overflow-hidden bg-sky-950">
                       {v.poster ? (
                         <img src={v.poster} alt={v.title || `Clip ${i + 1}`} className="w-full h-full object-cover" />

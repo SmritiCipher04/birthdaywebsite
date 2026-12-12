@@ -34,6 +34,7 @@ interface MediaContextValue {
   audios: AudioItem[]
   surpriseVideos: VideoItem[]
   isLoading: boolean
+  isSyncing: boolean
   isStudioOpen: boolean
   setStudioOpen: (open: boolean) => void
   addPhotos: (files: FileList | File[]) => Promise<void>
@@ -60,6 +61,7 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
   const [uploadedAudios, setUploadedAudios] = useState<AudioItem[]>([])
   const [uploadedSurprise, setUploadedSurprise] = useState<VideoItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isSyncing, setIsSyncing] = useState(false)
   const [isStudioOpen, setStudioOpen] = useState(false)
 
   useEffect(() => {
@@ -71,14 +73,46 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
       loadUploadedAudios(),
       loadUploadedSurpriseVideos(),
     ])
-      .then(([cloud, p, v, a, sv]) => {
+      .then(async ([cloud, localP, localV, a, sv]) => {
         if (!active) return
         setCloudPhotos(cloud.photos)
         setCloudVideos(cloud.videos)
-        setUploadedPhotos(p)
-        setUploadedVideos(v)
+        setUploadedPhotos(localP)
+        setUploadedVideos(localV)
         setUploadedAudios(a)
         setUploadedSurprise(sv)
+
+        // Automatically migrate any earlier IndexedDB photos/videos to Netlify Blobs so Jay sees them everywhere
+        if (cloud.available && (localP.length > 0 || localV.length > 0)) {
+          setIsSyncing(true)
+          for (const item of localP) {
+            try {
+              const blob = await fetch(item.src).then((r) => r.blob())
+              const saved = await uploadCloudPhoto(blob, item.caption ?? '')
+              if (saved && active) {
+                await deleteUploadedMedia('photo', item.id)
+                setCloudPhotos((prev) => [...prev, saved])
+                setUploadedPhotos((prev) => prev.filter((x) => x.id !== item.id))
+              }
+            } catch {
+              // keep local item if upload failed
+            }
+          }
+          for (const item of localV) {
+            try {
+              const blob = await fetch(item.src).then((r) => r.blob())
+              const saved = await uploadCloudVideo(blob, item.caption ?? '', item.title)
+              if (saved && active) {
+                await deleteUploadedMedia('video', item.id)
+                setCloudVideos((prev) => [...prev, saved])
+                setUploadedVideos((prev) => prev.filter((x) => x.id !== item.id))
+              }
+            } catch {
+              // keep local item if upload failed
+            }
+          }
+          if (active) setIsSyncing(false)
+        }
       })
       .finally(() => {
         if (active) setIsLoading(false)
@@ -92,14 +126,19 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
     const list = Array.from(files).filter((f) => f.type.startsWith('image/'))
     if (list.length === 0) return
 
-    for (const file of list) {
-      const cloudSaved = await uploadCloudPhoto(file)
-      if (cloudSaved) {
-        setCloudPhotos((prev) => [...prev, cloudSaved])
-      } else {
-        const localSaved = await saveUploadedPhoto(file)
-        setUploadedPhotos((prev) => [...prev, localSaved])
+    setIsSyncing(true)
+    try {
+      for (const file of list) {
+        const cloudSaved = await uploadCloudPhoto(file)
+        if (cloudSaved) {
+          setCloudPhotos((prev) => [...prev, cloudSaved])
+        } else {
+          const localSaved = await saveUploadedPhoto(file)
+          setUploadedPhotos((prev) => [...prev, localSaved])
+        }
       }
+    } finally {
+      setIsSyncing(false)
     }
   }, [])
 
@@ -107,14 +146,19 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
     const list = Array.from(files).filter((f) => f.type.startsWith('video/'))
     if (list.length === 0) return
 
-    for (const file of list) {
-      const cloudSaved = await uploadCloudVideo(file)
-      if (cloudSaved) {
-        setCloudVideos((prev) => [...prev, cloudSaved])
-      } else {
-        const localSaved = await saveUploadedVideo(file)
-        setUploadedVideos((prev) => [...prev, localSaved])
+    setIsSyncing(true)
+    try {
+      for (const file of list) {
+        const cloudSaved = await uploadCloudVideo(file)
+        if (cloudSaved) {
+          setCloudVideos((prev) => [...prev, cloudSaved])
+        } else {
+          const localSaved = await saveUploadedVideo(file)
+          setUploadedVideos((prev) => [...prev, localSaved])
+        }
       }
+    } finally {
+      setIsSyncing(false)
     }
   }, [])
 
@@ -196,6 +240,7 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
         audios,
         surpriseVideos,
         isLoading,
+        isSyncing,
         isStudioOpen,
         setStudioOpen,
         addPhotos,
