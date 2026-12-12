@@ -8,6 +8,7 @@ node_modules
 dist
 dist-ssr
 .netlify
+.agents
 *.local
 *.tsbuildinfo
 
