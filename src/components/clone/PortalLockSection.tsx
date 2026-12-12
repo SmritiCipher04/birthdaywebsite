@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { ChubbyBearMascot } from '@/components/CloneAmbientLayer'
-import { getSavedPasscode, savePasscode } from '@/data/passcode'
+import { DEFAULT_PASSCODE } from '@/data/passcode'
 import { birthdayAudio } from '@/utils/sound'
 import { fireSkyConfetti } from '@/utils/confetti'
 
@@ -18,9 +18,7 @@ export function PortalLockSection({ onUnlock }: PortalLockSectionProps) {
   const [entered, setEntered] = useState<string[]>([])
   const [shake, setShake] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
-  const [expectedCode, setExpectedCode] = useState(() => getSavedPasscode())
-  const [editingPin, setEditingPin] = useState(false)
-  const [newPin, setNewPin] = useState('')
+  const expectedCode = DEFAULT_PASSCODE
 
   const handleDigit = useCallback(
     (d: string) => {
@@ -72,14 +70,13 @@ export function PortalLockSection({ onUnlock }: PortalLockSectionProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (editingPin) return
       if (/^\d$/.test(e.key)) handleDigit(e.key)
       else if (e.key === 'Backspace') handleBackspace()
       else if (e.key === 'Enter') checkWord()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [editingPin, handleDigit, handleBackspace, checkWord])
+  }, [handleDigit, handleBackspace, checkWord])
 
   return (
     <section className="w-full flex justify-center py-6 px-3">
@@ -189,47 +186,14 @@ export function PortalLockSection({ onUnlock }: PortalLockSectionProps) {
           </div>
         </div>
 
-        {/* Footer Signature & Optional PIN Customizer */}
-        <div className="mt-5 space-y-2">
+        {/* Footer Signature & PIN Hint */}
+        <div className="mt-5 space-y-1.5">
+          <p className="text-xs font-bold text-sky-600 bg-sky-50 inline-block px-3.5 py-1 rounded-full border border-sky-200">
+            PIN Hint: &ldquo;our special dates&rdquo; 🩵
+          </p>
           <p className="text-sky-600/80 text-xs font-semibold">
             Crafted with lots of love for Jay 🧸🩵
           </p>
-          <button
-            type="button"
-            onClick={() => setEditingPin((v) => !v)}
-            className="text-[11px] font-bold text-sky-500 hover:text-sky-700 underline underline-offset-2 cursor-pointer"
-          >
-            {editingPin ? 'Close PIN settings' : 'Customize PIN'}
-          </button>
-
-          {editingPin && (
-            <div className="flex items-center justify-center gap-2 pt-1">
-              <input
-                type="text"
-                maxLength={6}
-                inputMode="numeric"
-                value={newPin}
-                onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="6-digit PIN"
-                className="w-28 rounded-full border border-sky-300 bg-white px-3 py-1 text-xs font-bold text-sky-900 text-center focus:outline-none"
-              />
-              <button
-                type="button"
-                disabled={newPin.length !== 6}
-                onClick={() => {
-                  savePasscode(newPin)
-                  setExpectedCode(newPin)
-                  setNewPin('')
-                  setEditingPin(false)
-                  setEntered([])
-                  birthdayAudio.playSparkle()
-                }}
-                className="rounded-full bg-sky-500 px-3 py-1 text-xs font-bold text-white disabled:opacity-40 cursor-pointer"
-              >
-                Save
-              </button>
-            </div>
-          )}
         </div>
       </motion.div>
     </section>
