@@ -86,7 +86,7 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
   }, [entered.length, handleAttemptUnlock, handleDigit, isWrong, showSettings])
 
   return (
-    <div className="relative min-h-[540px] sm:min-h-[600px] bg-sky-stripes overflow-hidden flex flex-col">
+    <div className="relative min-h-screen w-full bg-sky-stripes overflow-hidden flex flex-col">
       <ScatteredStars />
 
       <AnimatePresence mode="wait">
@@ -97,19 +97,19 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
             initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.94 }}
-            className="relative z-10 flex-1 flex flex-col items-center justify-center text-center p-8 space-y-5"
+            className="relative z-10 flex-1 min-h-screen flex flex-col items-center justify-center text-center p-8 space-y-5"
           >
             <TornPaperCorners />
 
             <motion.h2
               animate={{ x: [-6, 6, -5, 5, 0] }}
               transition={{ duration: 0.45 }}
-              className="font-sticker text-3xl sm:text-5xl font-bold text-sky-600 tracking-wide drop-shadow-sm"
+              className="font-sticker text-4xl sm:text-6xl font-bold text-sky-600 tracking-wide drop-shadow-sm"
             >
               WRONG PASSCODE!
             </motion.h2>
 
-            <ConfusedPuppy size={175} />
+            <ConfusedPuppy size={205} />
 
             <motion.button
               type="button"
@@ -120,22 +120,22 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
                 setIsWrong(false)
                 setEntered([])
               }}
-              className="rounded-full bg-gradient-to-r from-sky-400 to-cyan-500 px-8 py-3 font-hand text-2xl sm:text-3xl text-white font-bold shadow-lg border-2 border-white cursor-pointer"
+              className="rounded-full bg-gradient-to-r from-sky-400 to-cyan-500 px-10 py-3 font-hand text-3xl sm:text-4xl text-white font-bold shadow-lg border-2 border-white cursor-pointer"
             >
               Try again
             </motion.button>
           </motion.div>
         ) : (
-          /* Slides 1–5: Split-Screen Passcode Lock */
+          /* Slides 1–5: Full-Screen Split-Screen Passcode Lock */
           <motion.div
             key="keypad-screen"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="relative z-10 flex-1 grid grid-cols-1 md:grid-cols-12 items-stretch"
+            className="relative z-10 flex-1 min-h-screen grid grid-cols-1 md:grid-cols-12 items-stretch"
           >
-            {/* Left Half: Scalloped Circle Frame + Cute Puppy with Flowers */}
-            <div className="md:col-span-6 flex flex-col items-center justify-center p-6 sm:p-8 relative">
+            {/* Left Half: Scalloped Circle Frame + Cute Puppy with Flowers Scene */}
+            <div className="md:col-span-6 flex flex-col items-center justify-center p-6 sm:p-10 relative">
               <div
                 onClick={(e) => {
                   birthdayAudio.playSparkle()
@@ -144,12 +144,9 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
                 title="Tap for sparkles!"
               >
                 <ScallopedCircleFrame>
-                  <CutePuppyWithFlowers size={200} />
+                  <CutePuppyWithFlowers size={225} />
                 </ScallopedCircleFrame>
               </div>
-              <p className="mt-3 font-hand text-xl text-sky-700 font-bold bg-white/80 px-4 py-0.5 rounded-full shadow-sm">
-                Jay&apos;s Secret Birthday Book 🩵
-              </p>
             </div>
 
             {/* Right Half: Crumpled Torn Sky-Blue Paper + Passcode Boxes + Keypad */}

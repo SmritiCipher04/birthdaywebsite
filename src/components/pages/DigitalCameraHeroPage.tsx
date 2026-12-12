@@ -22,7 +22,7 @@ export function DigitalCameraHeroPage({
   const coverPhoto = photos[0]
 
   return (
-    <div className="relative min-h-[540px] sm:min-h-[600px] bg-sky-stripes overflow-hidden flex flex-col items-center justify-between p-6 sm:p-10 text-center">
+    <div className="relative min-h-screen w-full bg-sky-stripes overflow-hidden flex flex-col items-center justify-between p-6 sm:p-10 text-center">
       <ScatteredStars />
       <TornPaperCorners />
 

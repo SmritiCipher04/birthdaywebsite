@@ -24,7 +24,7 @@ export function FinalWishSurprisePage({ onBackToHub }: FinalWishSurprisePageProp
   }
 
   return (
-    <div className="relative min-h-[540px] sm:min-h-[600px] bg-sky-stripes overflow-hidden p-6 sm:p-10 flex flex-col justify-between text-center">
+    <div className="relative min-h-screen w-full bg-sky-stripes overflow-hidden p-6 sm:p-10 flex flex-col justify-between text-center">
       <ScatteredStars />
       <TornPaperCorners />
 

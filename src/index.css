@@ -55,32 +55,36 @@
     0 0 0 5px rgba(125, 211, 252, 0.35);
 }
 
-/* Pastel Sky-Blue & Cream Vertical Stripes (from Reference Screenshots) */
+/* Pastel Sky-Blue & Cream Vertical Stripes (matching Reference Screenshots) */
 .bg-sky-stripes {
-  background-color: #fffef7;
+  background-color: #fffef6;
   background-image: repeating-linear-gradient(
     90deg,
-    #fffef7 0px,
-    #fffef7 18px,
-    #dff2ff 18px,
-    #dff2ff 36px
+    #fffef6 0px,
+    #fffef6 22px,
+    #e2f3ff 22px,
+    #e2f3ff 44px
   );
 }
 
-/* Crumpled Sky-Blue Paper Texture (from Reference Screenshots) */
+/* Crumpled Sky-Blue Paper Texture (matching Reference Screenshots) */
 .bg-crumpled-sky {
-  background:
-    radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.45), transparent 45%),
-    radial-gradient(circle at 75% 65%, rgba(56, 189, 248, 0.25), transparent 50%),
-    linear-gradient(135deg, #bae6fd 0%, #93c5fd 48%, #7dd3fc 100%);
-  box-shadow: inset 6px 0 18px rgba(12, 74, 110, 0.1);
+  background-color: #9ed8ff;
+  background-image:
+    radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.55) 0%, transparent 42%),
+    radial-gradient(ellipse at 78% 35%, rgba(56, 189, 248, 0.25) 0%, transparent 40%),
+    radial-gradient(ellipse at 35% 78%, rgba(255, 255, 255, 0.42) 0%, transparent 45%),
+    linear-gradient(125deg, rgba(255, 255, 255, 0.22) 22%, transparent 23%, transparent 48%, rgba(14, 116, 180, 0.08) 49%, transparent 51%),
+    linear-gradient(38deg, transparent 40%, rgba(255, 255, 255, 0.25) 41%, transparent 43%),
+    linear-gradient(155deg, #b8e3ff 0%, #8fd1ff 50%, #78c8ff 100%);
+  box-shadow: inset 10px 0 24px rgba(12, 74, 110, 0.12);
 }
 
 /* Torn Paper Edge on Left of Right-Half Panel */
 .torn-left-edge {
   clip-path: polygon(
-    4% 0%, 100% 0%, 100% 100%, 3% 100%,
-    1% 92%, 4% 84%, 1% 75%, 3% 66%, 0% 57%, 4% 48%, 1% 39%, 3% 30%, 0% 21%, 3% 11%
+    5% 0%, 100% 0%, 100% 100%, 4% 100%,
+    1.5% 94%, 4.5% 88%, 1% 81%, 3.8% 74%, 1.2% 66%, 4.2% 58%, 0.8% 50%, 4% 42%, 1.4% 34%, 4.5% 26%, 1% 18%, 3.5% 9%
   );
 }
 

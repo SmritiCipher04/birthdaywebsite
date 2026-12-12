@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Flame, Sparkles, RotateCcw, CalendarHeart } from 'lucide-react'
+import { Flame, Sparkles, RotateCcw, CalendarHeart, ArrowLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { WashiTape, SkyRibbonBow, ScatteredStars, TornPaperCorners } from '@/components/ScrapbookDecorations'
 import { birthdayAudio } from '@/utils/sound'
@@ -8,7 +8,12 @@ import { fireGrandCelebration, fireSparkleBurst } from '@/utils/confetti'
 
 const CANDLE_POSITIONS = [62, 92, 122, 152, 182]
 
-export function Page2Celebration() {
+interface Page2CelebrationProps {
+  onBackToHub?: () => void
+  onNext?: () => void
+}
+
+export function Page2Celebration({ onBackToHub, onNext }: Page2CelebrationProps) {
   const [litCandles, setLitCandles] = useState<boolean[]>([true, true, true, true, true])
   const [wishMade, setWishMade] = useState(false)
   const [calendarFlipped, setCalendarFlipped] = useState(false)
@@ -44,7 +49,7 @@ export function Page2Celebration() {
   }
 
   return (
-    <div className="relative min-h-[540px] sm:min-h-[600px] bg-sky-stripes p-6 sm:p-10 overflow-hidden flex flex-col justify-between">
+    <div className="relative min-h-screen w-full bg-sky-stripes p-6 sm:p-10 overflow-hidden flex flex-col justify-between">
       <ScatteredStars />
       <TornPaperCorners />
 
@@ -236,6 +241,38 @@ export function Page2Celebration() {
           </motion.button>
         </div>
       </div>
+
+      {(onBackToHub || onNext) && (
+        <div className="relative z-10 flex items-center justify-between pt-4 max-w-4xl w-full mx-auto">
+          {onBackToHub ? (
+            <button
+              type="button"
+              onClick={onBackToHub}
+              className="inline-flex items-center gap-1 rounded-full bg-white/90 px-4 py-1.5 font-hand text-xl text-sky-700 font-bold border border-sky-200 shadow-sm hover:bg-sky-50 cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to Items
+            </button>
+          ) : (
+            <span />
+          )}
+          {onNext && (
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.1, x: 2 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={() => {
+                birthdayAudio.playPageTurn()
+                onNext()
+              }}
+              aria-label="Next page"
+              className="w-11 h-11 rounded-full bg-gradient-to-r from-sky-400 to-cyan-500 text-white shadow-lg border-2 border-white flex items-center justify-center cursor-pointer"
+            >
+              <ChevronRight className="h-6 w-6" />
+            </motion.button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

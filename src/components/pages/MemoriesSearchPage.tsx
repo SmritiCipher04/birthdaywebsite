@@ -43,7 +43,7 @@ export function MemoriesSearchPage({
   })
 
   return (
-    <div className="relative min-h-[540px] sm:min-h-[600px] bg-sky-stripes overflow-hidden p-4 sm:p-8 flex flex-col justify-between">
+    <div className="relative min-h-screen w-full bg-sky-stripes overflow-hidden p-4 sm:p-8 flex flex-col justify-between">
       <ScatteredStars />
       <TornPaperCorners />
 

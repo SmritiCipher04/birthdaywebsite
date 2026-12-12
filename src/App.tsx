@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { MoreHorizontal, Music, Pause, Images, Lock, LayoutGrid, X } from 'lucide-react'
 import { MediaProvider, useMedia } from '@/context/MediaContext'
-import { InteractiveFloatingLayer } from '@/components/ScrapbookDecorations'
-import { TopScrapbookBar, BottomScrapbookDock, PAGES_META } from '@/components/NavigationDock'
+import { PAGES_META } from '@/components/NavigationDock'
 import { MediaStudioModal } from '@/components/MediaStudioModal'
 import { LightboxModal } from '@/components/LightboxModal'
 import { VideoPlayerModal } from '@/components/VideoPlayerModal'
@@ -20,33 +20,33 @@ import { birthdayAudio } from '@/utils/sound'
 
 const PAGE_VARIANTS = {
   enter: (direction: number) => ({
-    x: direction > 0 ? 70 : -70,
+    x: direction > 0 ? 50 : -50,
     opacity: 0,
-    scale: 0.96,
-    rotateY: direction > 0 ? 6 : -6,
   }),
   center: {
     x: 0,
     opacity: 1,
-    scale: 1,
-    rotateY: 0,
   },
   exit: (direction: number) => ({
-    x: direction > 0 ? -70 : 70,
+    x: direction > 0 ? -50 : 50,
     opacity: 0,
-    scale: 0.96,
-    rotateY: direction > 0 ? -6 : 6,
   }),
 }
 
 function ScrapbookExperience() {
-  const { photos } = useMedia()
+  const { photos, videos, setStudioOpen } = useMedia()
   const [isUnlocked, setIsUnlocked] = useState(false)
   const [pageIndex, setPageIndex] = useState(0)
   const [direction, setDirection] = useState(1)
   const [isOverview, setIsOverview] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [musicPlaying, setMusicPlaying] = useState(false)
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null)
+
+  useEffect(() => {
+    return birthdayAudio.subscribe(setMusicPlaying)
+  }, [])
 
   const goToPage = useCallback(
     (nextIdx: number) => {
@@ -54,13 +54,13 @@ function ScrapbookExperience() {
       setDirection(nextIdx >= pageIndex ? 1 : -1)
       setPageIndex(nextIdx)
       setIsOverview(false)
+      setMenuOpen(false)
       birthdayAudio.playPageTurn()
       window.scrollTo({ top: 0, behavior: 'smooth' })
     },
     [pageIndex]
   )
 
-  // Keyboard arrow navigation when unlocked
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!isUnlocked || lightboxIdx !== null || activeVideo !== null) return
@@ -113,11 +113,16 @@ function ScrapbookExperience() {
           <MusicAndVideosPage
             onSelectVideo={setActiveVideo}
             onBackToHub={() => goToPage(2)}
-            onNext={() => goToPage(5)}
+            onNext={() => goToPage(6)}
           />
         )
       case 5:
-        return <Page2Celebration />
+        return (
+          <Page2Celebration
+            onBackToHub={() => goToPage(2)}
+            onNext={() => goToPage(6)}
+          />
+        )
       case 6:
         return (
           <LetterTornPaperPage
@@ -133,32 +138,125 @@ function ScrapbookExperience() {
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-between pb-4">
-      <InteractiveFloatingLayer />
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-sky-stripes">
+      {/* Ultra-minimal floating corner controls (matches the tiny "..." pill in Screenshot 2!) */}
+      <div className="fixed top-3 right-3 z-40 flex items-center gap-1.5">
+        {isUnlocked && (
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.92 }}
+            onClick={() => {
+              birthdayAudio.playPop(640)
+              setStudioOpen(true)
+            }}
+            title="Add Jay's Photos & Videos"
+            className="inline-flex items-center gap-1 rounded-full bg-sky-900/55 hover:bg-sky-900/75 text-white backdrop-blur-md px-2.5 py-1.5 text-xs font-bold shadow cursor-pointer transition"
+          >
+            <Images className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">+ Media</span>
+            <span className="rounded-full bg-white/25 px-1.5 text-[10px]">
+              {photos.length + videos.length}
+            </span>
+          </motion.button>
+        )}
 
-      <TopScrapbookBar
-        isUnlocked={isUnlocked}
-        currentPage={pageIndex}
-        isOverview={isOverview}
-        onToggleOverview={() => setIsOverview((v) => !v)}
-        onSelectPage={goToPage}
-        onLock={() => {
-          setIsUnlocked(false)
-          setIsOverview(false)
-          setPageIndex(0)
-        }}
-      />
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.92 }}
+          onClick={() => birthdayAudio.toggleMusic()}
+          aria-label={musicPlaying ? 'Pause music' : 'Play music'}
+          title={musicPlaying ? 'Pause music' : 'Play music'}
+          className="inline-flex items-center justify-center rounded-full bg-sky-900/55 hover:bg-sky-900/75 text-white backdrop-blur-md p-1.5 shadow cursor-pointer transition"
+        >
+          {musicPlaying ? <Pause className="h-3.5 w-3.5 animate-pulse" /> : <Music className="h-3.5 w-3.5" />}
+        </motion.button>
 
-      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3 sm:px-5 pt-5">
+        {isUnlocked && (
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.92 }}
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="Open scrapbook menu"
+            className="inline-flex items-center justify-center rounded-full bg-sky-900/55 hover:bg-sky-900/75 text-white backdrop-blur-md p-1.5 shadow cursor-pointer transition"
+          >
+            {menuOpen ? <X className="h-3.5 w-3.5" /> : <MoreHorizontal className="h-3.5 w-3.5" />}
+          </motion.button>
+        )}
+      </div>
+
+      {/* Compact Popover Menu when "..." is clicked */}
+      <AnimatePresence>
+        {menuOpen && isUnlocked && (
+          <motion.div
+            initial={{ opacity: 0, y: -8, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.95 }}
+            className="fixed top-12 right-3 z-50 w-56 rounded-2xl bg-white/95 backdrop-blur-md border-2 border-sky-200 shadow-2xl p-2 space-y-1"
+          >
+            <div className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-500">
+              Pages ({pageIndex + 1}/{PAGES_META.length})
+            </div>
+            {PAGES_META.map((p, idx) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => goToPage(idx)}
+                className={`w-full flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  idx === pageIndex
+                    ? 'bg-sky-500 text-white'
+                    : 'text-sky-800 hover:bg-sky-100'
+                }`}
+              >
+                <span>
+                  {p.emoji} {p.title}
+                </span>
+                <span className="opacity-70">{idx + 1}</span>
+              </button>
+            ))}
+            <div className="border-t border-sky-100 pt-1 mt-1 space-y-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOverview((v) => !v)
+                  setMenuOpen(false)
+                }}
+                className="w-full flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-bold text-sky-700 hover:bg-sky-100 cursor-pointer"
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                {isOverview ? 'Back to Slide' : 'All Pages Grid'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsUnlocked(false)
+                  setIsOverview(false)
+                  setMenuOpen(false)
+                  setPageIndex(0)
+                }}
+                className="w-full flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-bold text-sky-700 hover:bg-sky-100 cursor-pointer"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                Lock Scrapbook
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Full-Bleed Slides */}
+      <main className="w-full min-h-screen">
         <AnimatePresence mode="wait">
           {!isUnlocked ? (
             <motion.section
               key="passcode-gate"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.03 }}
-              transition={{ duration: 0.35 }}
-              className="scrapbook-sheet rounded-[2rem] border-4 border-white overflow-hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="w-full min-h-screen"
             >
               <PasscodeLockScreen
                 onUnlock={() => {
@@ -170,81 +268,55 @@ function ScrapbookExperience() {
           ) : isOverview ? (
             <motion.div
               key="overview-grid"
-              initial={{ opacity: 0, scale: 0.96 }}
+              initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.3 }}
-              className="space-y-5"
+              exit={{ opacity: 0, scale: 0.97 }}
+              className="min-h-screen w-full p-6 sm:p-10 max-w-5xl mx-auto flex flex-col justify-center space-y-5"
             >
               <div className="text-center space-y-1">
                 <h2 className="font-script text-4xl sm:text-5xl text-sky-700">
-                  Jay&apos;s Birthday Scrapbook Pages 🎀
+                  Jay&apos;s Birthday Pages 🎀
                 </h2>
-                <p className="text-xs sm:text-sm text-sky-700/80">
-                  Choose any scrapbook page to jump straight in!
-                </p>
               </div>
-
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {PAGES_META.map((page, idx) => (
                   <motion.button
                     key={page.id}
                     type="button"
-                    whileHover={{ y: -6, scale: 1.03 }}
+                    whileHover={{ y: -5, scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => goToPage(idx)}
-                    className={`scrapbook-sheet rounded-2xl p-5 text-left transition cursor-pointer flex flex-col justify-between min-h-[150px] border-2 ${
-                      idx === pageIndex ? 'border-sky-400 ring-2 ring-sky-300' : 'border-white'
-                    }`}
+                    className="rounded-2xl bg-white/90 p-5 text-left border-2 border-sky-200 shadow-lg cursor-pointer flex flex-col justify-between min-h-[140px]"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-3xl">{page.emoji}</span>
                       <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-700">
-                        Page {idx + 1}
+                        {idx + 1}
                       </span>
                     </div>
-                    <div className="mt-4">
-                      <h3 className="font-script text-3xl text-sky-700">{page.title}</h3>
-                      <p className="text-xs text-sky-600 mt-0.5">Tap to open page →</p>
-                    </div>
+                    <h3 className="font-script text-3xl text-sky-700 mt-3">{page.title}</h3>
                   </motion.button>
                 ))}
               </div>
             </motion.div>
           ) : (
-            <div className="perspective-[1400px]">
-              <AnimatePresence mode="wait" custom={direction}>
-                <motion.section
-                  key={pageIndex}
-                  custom={direction}
-                  variants={PAGE_VARIANTS}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{
-                    type: 'spring',
-                    stiffness: 240,
-                    damping: 25,
-                    mass: 0.9,
-                  }}
-                  className="scrapbook-sheet rounded-[2rem] border-4 border-white overflow-hidden"
-                >
-                  {renderCurrentPage()}
-                </motion.section>
-              </AnimatePresence>
-            </div>
+            <AnimatePresence mode="wait" custom={direction}>
+              <motion.section
+                key={pageIndex}
+                custom={direction}
+                variants={PAGE_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                className="w-full min-h-screen"
+              >
+                {renderCurrentPage()}
+              </motion.section>
+            </AnimatePresence>
           )}
         </AnimatePresence>
       </main>
-
-      {isUnlocked && !isOverview && (
-        <BottomScrapbookDock
-          currentPage={pageIndex}
-          onPrev={() => goToPage(pageIndex - 1)}
-          onNext={() => goToPage(pageIndex + 1)}
-          onSelectPage={goToPage}
-        />
-      )}
 
       <MediaStudioModal />
       <LightboxModal

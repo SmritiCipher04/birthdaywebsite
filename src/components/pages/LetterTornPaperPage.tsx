@@ -42,8 +42,14 @@ export function LetterTornPaperPage({ onBackToHub, onNext }: LetterTornPaperPage
   }, [isEditing, letterText])
 
   return (
-    <div className="relative min-h-[540px] sm:min-h-[600px] bg-sky-stripes overflow-hidden p-6 sm:p-10 flex flex-col justify-between">
+    <div className="relative min-h-screen w-full bg-sky-stripes overflow-hidden p-6 sm:p-10 flex flex-col justify-between">
       <ScatteredStars />
+      {/* Torn sky-blue paper frame around top & sides (exact Slide 14 look!) */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 sm:h-24 bg-crumpled-sky opacity-90 z-0"
+        style={{ clipPath: 'polygon(0 0, 100% 0, 100% 55%, 82% 85%, 64% 48%, 45% 88%, 25% 52%, 10% 82%, 0 60%)' }}
+        aria-hidden="true"
+      />
       <TornPaperCorners />
 
       {/* Center Letter Card (matching Screenshot 2 Slide 14) */}

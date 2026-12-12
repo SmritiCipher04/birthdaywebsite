@@ -454,51 +454,84 @@ export function ScallopedCircleFrame({
   )
 }
 
-/** Cute Puppy Holding Bouquet of Flowers (Screenshot 1 & Slide 7) */
-export function CutePuppyWithFlowers({ size = 190 }: { size?: number }) {
+/** Cute Puppy Holding Bouquet of Flowers + Bird + Record Player + Easel (Screenshot 1 Scene!) */
+export function CutePuppyWithFlowers({ size = 215 }: { size?: number }) {
   return (
     <motion.svg
       width={size}
       height={size}
-      viewBox="0 0 200 200"
+      viewBox="0 0 220 220"
       fill="none"
-      animate={{ y: [0, -5, 0] }}
+      animate={{ y: [0, -4, 0] }}
       transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-      whileHover={{ scale: 1.07, rotate: -3 }}
-      className="select-none drop-shadow-md cursor-pointer"
+      whileHover={{ scale: 1.06 }}
+      className="select-none cursor-pointer"
       aria-hidden="true"
     >
-      {/* Soft Meadow & Sky */}
-      <ellipse cx="100" cy="170" rx="74" ry="18" fill="#bae6fd" opacity="0.65" />
-      {/* Puppy Body */}
-      <ellipse cx="108" cy="134" rx="34" ry="30" fill="#ffffff" stroke="#0c4a6e" strokeWidth="2.5" />
-      {/* Head */}
-      <ellipse cx="102" cy="86" rx="36" ry="30" fill="#ffffff" stroke="#0c4a6e" strokeWidth="2.5" />
-      {/* Floppy Ears */}
-      <ellipse cx="68" cy="92" rx="11" ry="24" transform="rotate(14 68 92)" fill="#7dd3fc" stroke="#0c4a6e" strokeWidth="2.5" />
-      <ellipse cx="136" cy="92" rx="11" ry="24" transform="rotate(-14 136 92)" fill="#7dd3fc" stroke="#0c4a6e" strokeWidth="2.5" />
-      {/* Cute Beret / Little Sky Bird on Head */}
-      <ellipse cx="104" cy="56" rx="16" ry="7" fill="#38bdf8" stroke="#0c4a6e" strokeWidth="2" />
-      <circle cx="104" cy="49" r="4" fill="#38bdf8" stroke="#0c4a6e" strokeWidth="1.5" />
-      {/* Eyes & Cheeks */}
-      <circle cx="90" cy="84" r="3.8" fill="#0c4a6e" />
-      <circle cx="114" cy="84" r="3.8" fill="#0c4a6e" />
-      <circle cx="89" cy="82.5" r="1.3" fill="#ffffff" />
-      <circle cx="113" cy="82.5" r="1.3" fill="#ffffff" />
-      <ellipse cx="81" cy="92" rx="5" ry="3" fill="#fbcfe8" />
-      <ellipse cx="123" cy="92" rx="5" ry="3" fill="#fbcfe8" />
-      {/* Nose & Smile */}
-      <ellipse cx="102" cy="93" rx="4.5" ry="3.2" fill="#0c4a6e" />
-      <path d="M96 99 Q102 105 108 99" stroke="#0c4a6e" strokeWidth="2.2" strokeLinecap="round" />
-      {/* Flower Bouquet */}
-      <g transform="translate(56, 108)">
-        <polygon points="18,22 46,22 32,54" fill="#e0f2fe" stroke="#0c4a6e" strokeWidth="2" />
-        <circle cx="18" cy="18" r="10" fill="#fbcfe8" stroke="#0c4a6e" strokeWidth="1.8" />
-        <circle cx="34" cy="12" r="11" fill="#bae6fd" stroke="#0c4a6e" strokeWidth="1.8" />
-        <circle cx="46" cy="20" r="10" fill="#fde68a" stroke="#0c4a6e" strokeWidth="1.8" />
-        <circle cx="18" cy="18" r="3.5" fill="#fde047" />
-        <circle cx="34" cy="12" r="3.5" fill="#fde047" />
-        <circle cx="46" cy="20" r="3.5" fill="#fb7185" />
+      {/* Sky wash & soft grassy hill */}
+      <circle cx="110" cy="110" r="106" fill="#eff8ff" />
+      <ellipse cx="110" cy="182" rx="95" ry="34" fill="#bae6fd" opacity="0.65" />
+
+      {/* Left Mini Stool + Record Player + Headphones */}
+      <g opacity="0.9">
+        <line x1="28" y1="158" x2="24" y2="182" stroke="#64748b" strokeWidth="2.5" />
+        <line x1="56" y1="158" x2="60" y2="182" stroke="#64748b" strokeWidth="2.5" />
+        <rect x="22" y="150" width="40" height="8" rx="3" fill="#cbd5e1" stroke="#475569" strokeWidth="1.5" />
+        <rect x="26" y="136" width="32" height="14" rx="3" fill="#e2e8f0" stroke="#475569" strokeWidth="1.5" />
+        <ellipse cx="42" cy="136" rx="12" ry="3" fill="#334155" />
+        {/* Tiny Headphones */}
+        <path d="M29 135 C29 121, 49 121, 49 135" stroke="#0284c7" strokeWidth="2.2" fill="none" />
+        <circle cx="29" cy="136" r="3.5" fill="#fb7185" />
+        <circle cx="49" cy="136" r="3.5" fill="#fb7185" />
+      </g>
+
+      {/* Right Flower Canvas Easel */}
+      <g opacity="0.92">
+        <line x1="164" y1="138" x2="152" y2="184" stroke="#94a3b8" strokeWidth="2.6" />
+        <line x1="186" y1="138" x2="196" y2="184" stroke="#94a3b8" strokeWidth="2.6" />
+        <rect x="148" y="88" width="44" height="52" rx="4" fill="#ffffff" stroke="#64748b" strokeWidth="2" />
+        <circle cx="170" cy="112" r="7" fill="#fbcfe8" />
+        <circle cx="161" cy="118" r="6" fill="#fde68a" />
+        <circle cx="179" cy="118" r="6" fill="#bae6fd" />
+        <circle cx="170" cy="112" r="2.5" fill="#fbbf24" />
+      </g>
+
+      {/* Cute Snoopy-Style Puppy Body */}
+      <ellipse cx="116" cy="150" rx="28" ry="26" fill="#ffffff" stroke="#0f172a" strokeWidth="2.6" />
+      {/* Puppy Feet */}
+      <ellipse cx="96" cy="172" rx="13" ry="8" fill="#ffffff" stroke="#0f172a" strokeWidth="2.4" />
+      <ellipse cx="126" cy="174" rx="13" ry="8" fill="#ffffff" stroke="#0f172a" strokeWidth="2.4" />
+      {/* Collar */}
+      <path d="M98 128 Q116 134 132 128" stroke="#0284c7" strokeWidth="4" strokeLinecap="round" />
+
+      {/* Puppy Head */}
+      <ellipse cx="110" cy="96" rx="34" ry="26" fill="#ffffff" stroke="#0f172a" strokeWidth="2.6" />
+      {/* Big Floppy Ear */}
+      <ellipse cx="138" cy="102" rx="11" ry="21" transform="rotate(-10 138 102)" fill="#0f172a" />
+      {/* Cute Nose & Happy Smile */}
+      <ellipse cx="77" cy="93" rx="6" ry="4.5" fill="#0f172a" />
+      <circle cx="96" cy="88" r="3" fill="#0f172a" />
+      <path d="M84 108 Q96 114 106 106" stroke="#0f172a" strokeWidth="2.2" strokeLinecap="round" />
+
+      {/* Little Yellow Bird Perched on Head! */}
+      <g transform="translate(106, 52)">
+        <ellipse cx="12" cy="14" rx="9" ry="7" fill="#fde047" stroke="#0f172a" strokeWidth="1.8" />
+        <polygon points="3,13 -3,15 3,17" fill="#fb923c" stroke="#0f172a" strokeWidth="1.2" />
+        <circle cx="8" cy="12" r="1.4" fill="#0f172a" />
+        <path d="M12 7 L10 2 M14 7 L16 2" stroke="#0f172a" strokeWidth="1.5" strokeLinecap="round" />
+      </g>
+
+      {/* Big Bouquet of Pastel Flowers Held by Puppy */}
+      <g transform="translate(46, 102)">
+        <path d="M22 36 L44 58 L54 34 Z" fill="#bae6fd" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="24" cy="24" r="11" fill="#fbcfe8" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="40" cy="16" r="12" fill="#e0f2fe" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="52" cy="28" r="11" fill="#fde68a" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="34" cy="34" r="10" fill="#fbcfe8" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="24" cy="24" r="3.5" fill="#fde047" />
+        <circle cx="40" cy="16" r="3.5" fill="#38bdf8" />
+        <circle cx="52" cy="28" r="3.5" fill="#fb7185" />
+        <circle cx="34" cy="34" r="3" fill="#fde047" />
       </g>
     </motion.svg>
   )

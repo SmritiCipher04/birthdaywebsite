@@ -19,7 +19,7 @@ export function InteractiveItemHubPage({
   onNext,
 }: InteractiveItemHubPageProps) {
   return (
-    <div className="relative min-h-[540px] sm:min-h-[600px] bg-sky-stripes overflow-hidden flex flex-col items-center justify-between p-6 sm:p-10 text-center">
+    <div className="relative min-h-screen w-full bg-sky-stripes overflow-hidden flex flex-col items-center justify-between p-6 sm:p-10 text-center">
       <ScatteredStars />
       <TornPaperCorners />
 
@@ -27,17 +27,17 @@ export function InteractiveItemHubPage({
       <motion.h2
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative z-10 font-hand text-3xl sm:text-5xl text-sky-700 font-bold pt-2"
+        className="relative z-10 font-hand text-4xl sm:text-6xl text-sky-700 font-bold pt-4"
       >
         click on each item to open
       </motion.h2>
 
-      {/* Big Clickable Scrapbook Items: Camera, Envelope, Cassette Tape (+ Birthday Cake!) */}
-      <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 items-center justify-items-center my-6 w-full max-w-4xl">
-        {/* 1. Cute Yellow/Sky Camera -> Memories */}
+      {/* 3 Big Clickable Scrapbook Items (exact Slide 11 composition: Camera, Envelope, Cassette) */}
+      <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-10 items-center justify-items-center my-auto w-full max-w-4xl py-6">
+        {/* 1. Cute Yellow Camera -> Memories */}
         <motion.button
           type="button"
-          whileHover={{ scale: 1.1, y: -8, rotate: -4 }}
+          whileHover={{ scale: 1.12, y: -8, rotate: -4 }}
           whileTap={{ scale: 0.92 }}
           onClick={() => {
             birthdayAudio.playPop(660)
@@ -45,7 +45,7 @@ export function InteractiveItemHubPage({
           }}
           className="flex flex-col items-center gap-2 cursor-pointer group focus:outline-none"
         >
-          <svg width="128" height="110" viewBox="0 0 130 110" className="drop-shadow-lg">
+          <svg width="165" height="140" viewBox="0 0 130 110" className="drop-shadow-xl">
             <rect x="26" y="14" width="28" height="12" rx="4" fill="#fbbf24" stroke="#ffffff" strokeWidth="2.5" />
             <rect x="14" y="24" width="102" height="72" rx="18" fill="#fde047" stroke="#ffffff" strokeWidth="3.5" />
             <circle cx="65" cy="60" r="24" fill="#ffffff" stroke="#0c4a6e" strokeWidth="3" />
@@ -61,7 +61,7 @@ export function InteractiveItemHubPage({
         {/* 2. Pastel Envelope -> Letter */}
         <motion.button
           type="button"
-          whileHover={{ scale: 1.1, y: -8, rotate: 4 }}
+          whileHover={{ scale: 1.12, y: -8, rotate: 4 }}
           whileTap={{ scale: 0.92 }}
           onClick={() => {
             birthdayAudio.playEnvelopeOpen()
@@ -69,7 +69,7 @@ export function InteractiveItemHubPage({
           }}
           className="flex flex-col items-center gap-2 cursor-pointer group focus:outline-none"
         >
-          <svg width="128" height="110" viewBox="0 0 130 110" className="drop-shadow-lg">
+          <svg width="165" height="140" viewBox="0 0 130 110" className="drop-shadow-xl">
             <rect x="12" y="24" width="106" height="68" rx="12" fill="#bae6fd" stroke="#ffffff" strokeWidth="3.5" transform="rotate(-6 65 58)" />
             <polygon points="16,28 65,64 114,28" fill="#7dd3fc" stroke="#ffffff" strokeWidth="2.5" transform="rotate(-6 65 58)" />
             <path
@@ -86,7 +86,7 @@ export function InteractiveItemHubPage({
         {/* 3. Retro Cassette Tape -> Music & Videos */}
         <motion.button
           type="button"
-          whileHover={{ scale: 1.1, y: -8, rotate: -3 }}
+          whileHover={{ scale: 1.12, y: -8, rotate: -3 }}
           whileTap={{ scale: 0.92 }}
           onClick={() => {
             birthdayAudio.playSparkle()
@@ -94,7 +94,7 @@ export function InteractiveItemHubPage({
           }}
           className="flex flex-col items-center gap-2 cursor-pointer group focus:outline-none"
         >
-          <svg width="128" height="110" viewBox="0 0 130 110" className="drop-shadow-lg">
+          <svg width="165" height="140" viewBox="0 0 130 110" className="drop-shadow-xl">
             <rect x="12" y="24" width="106" height="68" rx="10" fill="#1e293b" stroke="#ffffff" strokeWidth="3.5" transform="rotate(5 65 58)" />
             <rect x="22" y="34" width="86" height="36" rx="5" fill="#bae6fd" transform="rotate(5 65 58)" />
             <circle cx="46" cy="52" r="9" fill="#1e293b" stroke="#ffffff" strokeWidth="2" transform="rotate(5 65 58)" />
@@ -105,33 +105,23 @@ export function InteractiveItemHubPage({
             Song &amp; Clips 📼
           </span>
         </motion.button>
-
-        {/* 4. Birthday Cake -> Candles & Wishes */}
-        <motion.button
-          type="button"
-          whileHover={{ scale: 1.1, y: -8, rotate: 4 }}
-          whileTap={{ scale: 0.92 }}
-          onClick={() => {
-            birthdayAudio.playPop(720)
-            onOpenCake()
-          }}
-          className="flex flex-col items-center gap-2 cursor-pointer group focus:outline-none"
-        >
-          <svg width="128" height="110" viewBox="0 0 130 110" className="drop-shadow-lg">
-            <ellipse cx="65" cy="94" rx="46" ry="8" fill="#ffffff" stroke="#7dd3fc" strokeWidth="2.5" />
-            <rect x="28" y="54" width="74" height="36" rx="10" fill="#7dd3fc" stroke="#ffffff" strokeWidth="3" />
-            <path d="M28 64 Q44 74 60 64 Q76 74 92 64 L102 64 L102 56 Q65 48 28 56 Z" fill="#ffffff" />
-            <rect x="61" y="28" width="8" height="24" rx="3" fill="#ffffff" stroke="#38bdf8" strokeWidth="2" />
-            <ellipse cx="65" cy="20" rx="5" ry="8" fill="#fde047" className="animate-flame" />
-          </svg>
-          <span className="font-hand text-2xl font-bold text-sky-800 bg-white/85 px-4 py-0.5 rounded-full shadow-sm group-hover:bg-sky-100">
-            Make a Wish 🎂
-          </span>
-        </motion.button>
       </div>
 
-      {/* Bottom Right Next Pill */}
-      <div className="relative z-10 w-full flex justify-end">
+      {/* Bottom Controls: Cake Shortcut + Next Pill */}
+      <div className="relative z-10 w-full flex items-center justify-between">
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.07 }}
+          whileTap={{ scale: 0.94 }}
+          onClick={() => {
+            birthdayAudio.playPop(700)
+            onOpenCake()
+          }}
+          className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-5 py-2 font-hand text-xl text-sky-700 font-bold border-2 border-sky-200 shadow hover:bg-sky-50 cursor-pointer"
+        >
+          🎂 Make a Wish
+        </motion.button>
+
         <motion.button
           type="button"
           whileHover={{ scale: 1.08, x: 3 }}
