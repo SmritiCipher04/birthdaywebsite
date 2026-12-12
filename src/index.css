@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --sky-bg-soft: #eef8ff;
+    --sky-bg-mid: #d6eeff;
+    --sky-bg-deep: #8ad4ff;
+    --sky-accent: #38bdf8;
+    --sky-accent-deep: #0284c7;
+    --paper-cream: #fffdf8;
+    --blush-warm: #ffe8ee;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    overflow-x: hidden;
+    background: radial-gradient(circle at 15% 15%, #f4fbff 0%, #dff2ff 45%, #c4e8ff 100%);
+    min-height: 100vh;
+  }
+}
+
+.font-script {
+  font-family: 'Dancing Script', 'Sacramento', cursive;
+}
+
+.font-hand {
+  font-family: 'Caveat', cursive;
+}
+
+.font-sticker {
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+}
+
+/* Dreamy Sky Glassmorphism */
+.glass-sky {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(186, 230, 253, 0.85);
+  box-shadow:
+    0 12px 36px -8px rgba(14, 116, 180, 0.14),
+    0 2px 10px rgba(255, 255, 255, 0.8) inset;
+}
+
+/* Scrapbook Slide Canvas */
+.scrapbook-sheet {
+  background: linear-gradient(155deg, #ffffff 0%, #f0f9ff 48%, #dff2ff 100%);
+  box-shadow:
+    0 24px 60px -15px rgba(12, 74, 110, 0.2),
+    0 0 0 2px rgba(255, 255, 255, 0.9),
+    0 0 0 5px rgba(125, 211, 252, 0.35);
+}
+
+/* Gingham Sky-Blue Checkered Pattern (from Reference Slide 7) */
+.bg-gingham-sky {
+  background-color: #f4fbff;
+  background-image:
+    linear-gradient(90deg, rgba(125, 211, 252, 0.28) 50%, transparent 50%),
+    linear-gradient(rgba(125, 211, 252, 0.28) 50%, transparent 50%);
+  background-size: 22px 22px;
+}
+
+/* Graph / Grid Memo Paper (from Reference Slide 6) */
+.bg-grid-paper {
+  background-color: #fffefb;
+  background-image:
+    linear-gradient(to right, rgba(125, 211, 252, 0.32) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(125, 211, 252, 0.32) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Polka-dot / Confetti Subtle Paper */
+.bg-dots-sky {
+  background-color: #f7fcff;
+  background-image: radial-gradient(rgba(56, 189, 248, 0.22) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+
+/* Postage Stamp / Scalloped Edge Card (from Reference Slides 2, 3, 4, 7) */
+.stamp-card {
+  position: relative;
+  background: #ffffff;
+  padding: 14px;
+  border-radius: 6px;
+  box-shadow:
+    0 12px 28px -6px rgba(14, 116, 180, 0.18),
+    0 2px 6px rgba(14, 116, 180, 0.08);
+  border: 2px dashed rgba(125, 211, 252, 0.75);
+}
+
+.stamp-scallop {
+  --r: 8px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow:
+    0 14px 32px -8px rgba(14, 116, 180, 0.18),
+    0 0 0 6px #ffffff,
+    0 0 0 8px rgba(125, 211, 252, 0.55);
+}
+
+/* Polaroid Frame */
+.polaroid-frame {
+  background: #ffffff;
+  padding: 10px 10px 26px 10px;
+  border-radius: 6px;
+  box-shadow:
+    0 14px 30px -8px rgba(14, 116, 180, 0.2),
+    0 1px 4px rgba(14, 116, 180, 0.08);
+  border: 1px solid rgba(186, 230, 253, 0.8);
+}
+
+/* Cut-out Sticker Shadow */
+.sticker-cutout {
+  filter:
+    drop-shadow(0 2px 0 #ffffff)
+    drop-shadow(0 -2px 0 #ffffff)
+    drop-shadow(2px 0 0 #ffffff)
+    drop-shadow(-2px 0 0 #ffffff)
+    drop-shadow(0 6px 10px rgba(14, 116, 180, 0.2));
+}
+
+/* Washi Tape */
+.washi-tape {
+  background: linear-gradient(90deg, rgba(125, 211, 252, 0.72), rgba(186, 230, 253, 0.85), rgba(125, 211, 252, 0.72));
+  box-shadow: 0 2px 6px rgba(14, 116, 180, 0.12);
+  backdrop-filter: blur(2px);
+}
+
+/* Keyframes for gentle alive motion */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.8));
+    transform: scale(1.04);
+  }
+}
+
+@keyframes flameFlicker {
+  0%, 100% {
+    transform: scaleX(1) scaleY(1) rotate(-2deg);
+  }
+  25% {
+    transform: scaleX(0.92) scaleY(1.08) rotate(3deg);
+  }
+  50% {
+    transform: scaleX(1.06) scaleY(0.94) rotate(-1deg);
+  }
+  75% {
+    transform: scaleX(0.95) scaleY(1.05) rotate(2deg);
+  }
+}
+
+@keyframes smokeRise {
+  0% {
+    opacity: 0.75;
+    transform: translateY(0) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px) scale(1.7);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.8s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+
+.animate-flame {
+  transform-origin: bottom center;
+  animation: flameFlicker 0.65s ease-in-out infinite;
+}
+
+.animate-smoke {
+  animation: smokeRise 1.6s ease-out forwards;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #e0f2fe;
+}
+::-webkit-scrollbar-thumb {
+  background: #7dd3fc;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #38bdf8;
+}
