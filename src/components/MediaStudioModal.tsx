@@ -140,10 +140,14 @@ export function MediaStudioModal() {
                         className="w-full rounded-lg border border-sky-200 bg-sky-50/50 px-2.5 py-1 text-xs text-sky-900 focus:outline-none focus:border-sky-400"
                       />
                       <span className="text-[11px] text-sky-500 mt-1 block">
-                        {photo.source === 'folder' ? 'Project folder asset' : 'Saved in browser'}
+                        {photo.source === 'folder'
+                          ? 'Project folder asset'
+                          : photo.source === 'cloud'
+                            ? 'Saved permanently on Netlify 🌐'
+                            : 'Saved in browser'}
                       </span>
                     </div>
-                    {photo.source === 'uploaded' && (
+                    {photo.source !== 'folder' && (
                       <button
                         type="button"
                         aria-label="Remove photo"
@@ -194,7 +198,7 @@ export function MediaStudioModal() {
                         className="w-full mt-1 rounded-lg border border-sky-200 bg-sky-50/50 px-2.5 py-1 text-xs text-sky-900 focus:outline-none focus:border-sky-400"
                       />
                     </div>
-                    {video.source === 'uploaded' && (
+                    {video.source !== 'folder' && (
                       <button
                         type="button"
                         aria-label="Remove video"

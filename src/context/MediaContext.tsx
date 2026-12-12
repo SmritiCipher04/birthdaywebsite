@@ -20,6 +20,13 @@ import {
   deleteUploadedMedia,
   updateMediaCaption,
 } from '@/utils/mediaStorage'
+import {
+  fetchCloudMemories,
+  uploadCloudPhoto,
+  uploadCloudVideo,
+  updateCloudCaption,
+  deleteCloudMemory,
+} from '@/utils/cloudMemories'
 
 interface MediaContextValue {
   photos: PhotoItem[]
@@ -46,6 +53,8 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
   const [bundledAudios] = useState<AudioItem[]>(() => getBundledAudios())
   const [bundledSurprise] = useState<VideoItem[]>(() => getBundledSurpriseVideos())
 
+  const [cloudPhotos, setCloudPhotos] = useState<PhotoItem[]>([])
+  const [cloudVideos, setCloudVideos] = useState<VideoItem[]>([])
   const [uploadedPhotos, setUploadedPhotos] = useState<PhotoItem[]>([])
   const [uploadedVideos, setUploadedVideos] = useState<VideoItem[]>([])
   const [uploadedAudios, setUploadedAudios] = useState<AudioItem[]>([])
@@ -56,13 +65,16 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true
     Promise.all([
+      fetchCloudMemories(),
       loadUploadedPhotos(),
       loadUploadedVideos(),
       loadUploadedAudios(),
       loadUploadedSurpriseVideos(),
     ])
-      .then(([p, v, a, sv]) => {
+      .then(([cloud, p, v, a, sv]) => {
         if (!active) return
+        setCloudPhotos(cloud.photos)
+        setCloudVideos(cloud.videos)
         setUploadedPhotos(p)
         setUploadedVideos(v)
         setUploadedAudios(a)
@@ -79,15 +91,31 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
   const addPhotos = useCallback(async (files: FileList | File[]) => {
     const list = Array.from(files).filter((f) => f.type.startsWith('image/'))
     if (list.length === 0) return
-    const saved = await Promise.all(list.map((f) => saveUploadedPhoto(f)))
-    setUploadedPhotos((prev) => [...prev, ...saved])
+
+    for (const file of list) {
+      const cloudSaved = await uploadCloudPhoto(file)
+      if (cloudSaved) {
+        setCloudPhotos((prev) => [...prev, cloudSaved])
+      } else {
+        const localSaved = await saveUploadedPhoto(file)
+        setUploadedPhotos((prev) => [...prev, localSaved])
+      }
+    }
   }, [])
 
   const addVideos = useCallback(async (files: FileList | File[]) => {
     const list = Array.from(files).filter((f) => f.type.startsWith('video/'))
     if (list.length === 0) return
-    const saved = await Promise.all(list.map((f) => saveUploadedVideo(f)))
-    setUploadedVideos((prev) => [...prev, ...saved])
+
+    for (const file of list) {
+      const cloudSaved = await uploadCloudVideo(file)
+      if (cloudSaved) {
+        setCloudVideos((prev) => [...prev, cloudSaved])
+      } else {
+        const localSaved = await saveUploadedVideo(file)
+        setUploadedVideos((prev) => [...prev, localSaved])
+      }
+    }
   }, [])
 
   const addAudios = useCallback(async (files: FileList | File[]) => {
@@ -111,26 +139,52 @@ export function MediaProvider({ children }: { children: React.ReactNode }) {
 
   const removeMedia = useCallback(
     async (kind: 'photo' | 'video' | 'audio' | 'surprise', id: string) => {
+      const isCloudPhoto = kind === 'photo' && cloudPhotos.some((p) => p.id === id)
+      const isCloudVideo = kind === 'video' && cloudVideos.some((v) => v.id === id)
+
+      if (isCloudPhoto || isCloudVideo) {
+        await deleteCloudMemory(id)
+        if (isCloudPhoto) setCloudPhotos((prev) => prev.filter((item) => item.id !== id))
+        if (isCloudVideo) setCloudVideos((prev) => prev.filter((item) => item.id !== id))
+        return
+      }
+
       await deleteUploadedMedia(kind, id)
       if (kind === 'photo') setUploadedPhotos((prev) => prev.filter((item) => item.id !== id))
       else if (kind === 'video') setUploadedVideos((prev) => prev.filter((item) => item.id !== id))
       else if (kind === 'audio') setUploadedAudios((prev) => prev.filter((item) => item.id !== id))
       else setUploadedSurprise((prev) => prev.filter((item) => item.id !== id))
     },
-    []
+    [cloudPhotos, cloudVideos]
   )
 
-  const editCaption = useCallback(async (kind: 'photo' | 'video', id: string, caption: string) => {
-    await updateMediaCaption(kind, id, caption)
-    if (kind === 'photo') {
-      setUploadedPhotos((prev) => prev.map((item) => (item.id === id ? { ...item, caption } : item)))
-    } else {
-      setUploadedVideos((prev) => prev.map((item) => (item.id === id ? { ...item, caption } : item)))
-    }
-  }, [])
+  const editCaption = useCallback(
+    async (kind: 'photo' | 'video', id: string, caption: string) => {
+      const isCloudPhoto = kind === 'photo' && cloudPhotos.some((p) => p.id === id)
+      const isCloudVideo = kind === 'video' && cloudVideos.some((v) => v.id === id)
 
-  const photos = [...bundledPhotos, ...uploadedPhotos]
-  const videos = [...bundledVideos, ...uploadedVideos]
+      if (isCloudPhoto || isCloudVideo) {
+        await updateCloudCaption(id, caption)
+        if (isCloudPhoto) {
+          setCloudPhotos((prev) => prev.map((item) => (item.id === id ? { ...item, caption } : item)))
+        } else {
+          setCloudVideos((prev) => prev.map((item) => (item.id === id ? { ...item, caption } : item)))
+        }
+        return
+      }
+
+      await updateMediaCaption(kind, id, caption)
+      if (kind === 'photo') {
+        setUploadedPhotos((prev) => prev.map((item) => (item.id === id ? { ...item, caption } : item)))
+      } else {
+        setUploadedVideos((prev) => prev.map((item) => (item.id === id ? { ...item, caption } : item)))
+      }
+    },
+    [cloudPhotos, cloudVideos]
+  )
+
+  const photos = [...bundledPhotos, ...cloudPhotos, ...uploadedPhotos]
+  const videos = [...bundledVideos, ...cloudVideos, ...uploadedVideos]
   const audios = bundledAudios.length > 0 ? bundledAudios : uploadedAudios
   const surpriseVideos = bundledSurprise.length > 0 ? bundledSurprise : uploadedSurprise
 

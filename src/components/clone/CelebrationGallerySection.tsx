@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ImagePlus, Video, Play, Sparkles } from 'lucide-react'
+import { ImagePlus, Video, Play, Sparkles, Trash2 } from 'lucide-react'
 import { useMedia } from '@/context/MediaContext'
 import { VideoItem } from '@/data/media'
 import { birthdayAudio } from '@/utils/sound'
@@ -34,7 +34,7 @@ export function CelebrationGallerySection({
   onSelectVideo,
   onNext,
 }: CelebrationGallerySectionProps) {
-  const { photos, videos, addPhotos, addVideos, setStudioOpen } = useMedia()
+  const { photos, videos, addPhotos, addVideos, removeMedia, setStudioOpen } = useMedia()
   const [flippedTraits, setFlippedTraits] = useState<Record<number, boolean>>({})
   const [flippedPhotos, setFlippedPhotos] = useState<Record<string, boolean>>({})
   const photoRef = useRef<HTMLInputElement>(null)
@@ -204,6 +204,21 @@ export function CelebrationGallerySection({
                     <div className="flip-back relative flex items-center justify-center bg-sky-50">
                       {photo ? (
                         <>
+                          {photo.source !== 'folder' && (
+                            <button
+                              type="button"
+                              aria-label="Remove photo"
+                              title="Remove this photo"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                birthdayAudio.playPop(420)
+                                void removeMedia('photo', photo.id)
+                              }}
+                              className="absolute top-2.5 right-2.5 z-20 rounded-full bg-white/90 p-2 text-rose-500 shadow-md border border-rose-100 hover:bg-rose-500 hover:text-white transition cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                           <img
                             src={photo.src}
                             alt={photo.caption || `Jay memory ${idx + 1}`}
@@ -234,16 +249,30 @@ export function CelebrationGallerySection({
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
                 {videos.map((v, i) => (
-                  <motion.button
+                  <motion.div
                     key={v.id}
-                    type="button"
                     whileHover={{ y: -4, scale: 1.02 }}
                     onClick={() => {
                       birthdayAudio.playPop(700)
                       onSelectVideo(v)
                     }}
-                    className="rounded-2xl bg-white p-2.5 border border-sky-200 shadow-md text-left cursor-pointer group"
+                    className="relative rounded-2xl bg-white p-2.5 border border-sky-200 shadow-md text-left cursor-pointer group"
                   >
+                    {v.source !== 'folder' && (
+                      <button
+                        type="button"
+                        aria-label="Remove video"
+                        title="Remove this video"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          birthdayAudio.playPop(420)
+                          void removeMedia('video', v.id)
+                        }}
+                        className="absolute top-4 right-4 z-20 rounded-full bg-white/90 p-1.5 text-rose-500 shadow-md border border-rose-100 hover:bg-rose-500 hover:text-white transition cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                     <div className="relative aspect-video rounded-xl overflow-hidden bg-sky-950">
                       {v.poster ? (
                         <img src={v.poster} alt={v.title || `Clip ${i + 1}`} className="w-full h-full object-cover" />
@@ -259,7 +288,7 @@ export function CelebrationGallerySection({
                     <p className="text-xs font-bold text-sky-800 mt-2 px-1 truncate">
                       {v.caption || v.title || `Video Moment ${i + 1}`}
                     </p>
-                  </motion.button>
+                  </motion.div>
                 ))}
               </div>
             </div>

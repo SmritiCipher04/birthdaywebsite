@@ -2,7 +2,7 @@ export interface PhotoItem {
   id: string
   src: string
   caption?: string
-  source: 'folder' | 'uploaded'
+  source: 'folder' | 'uploaded' | 'cloud'
   createdAt: number
 }
 
@@ -12,7 +12,7 @@ export interface VideoItem {
   title?: string
   caption?: string
   poster?: string
-  source: 'folder' | 'uploaded'
+  source: 'folder' | 'uploaded' | 'cloud'
   createdAt: number
 }
 
