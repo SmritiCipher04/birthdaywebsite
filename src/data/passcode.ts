@@ -1,10 +1,10 @@
-export const PASSCODE_STORAGE_KEY = 'jay-birthday-passcode'
-export const DEFAULT_PASSCODE = '1212'
+export const PASSCODE_STORAGE_KEY = 'jay-birthday-passcode-v2'
+export const DEFAULT_PASSCODE = '132402'
 
 export function getSavedPasscode(): string {
   try {
     const saved = localStorage.getItem(PASSCODE_STORAGE_KEY)
-    if (saved && /^\d{4}$/.test(saved)) return saved
+    if (saved && /^\d{6}$/.test(saved)) return saved
   } catch {
     // ignore storage errors
   }
@@ -13,7 +13,7 @@ export function getSavedPasscode(): string {
 
 export function savePasscode(code: string): void {
   try {
-    if (/^\d{4}$/.test(code)) {
+    if (/^\d{6}$/.test(code)) {
       localStorage.setItem(PASSCODE_STORAGE_KEY, code)
     }
   } catch {

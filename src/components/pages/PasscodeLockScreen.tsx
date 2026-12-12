@@ -38,8 +38,8 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
         setEntered((prev) => prev.slice(0, -1))
         return
       }
-      if (entered.length >= 4) return
-      birthdayAudio.playPop(540 + entered.length * 80)
+      if (entered.length >= 6) return
+      birthdayAudio.playPop(540 + entered.length * 60)
       setEntered((prev) => [...prev, key])
     },
     [entered.length, isWrong]
@@ -47,7 +47,7 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
 
   const handleAttemptUnlock = useCallback(() => {
     const attempt = entered.join('')
-    if (attempt.length < 4) return
+    if (attempt.length < 6) return
 
     if (attempt === expectedCode) {
       birthdayAudio.startMusic()
@@ -77,7 +77,7 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
         handleDigit('#')
       } else if (e.key === 'Escape') {
         handleDigit('*')
-      } else if (e.key === 'Enter' && entered.length === 4) {
+      } else if (e.key === 'Enter' && entered.length === 6) {
         handleAttemptUnlock()
       }
     }
@@ -159,22 +159,22 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
                   Enter a passcode
                 </h1>
 
-                {/* 4 Passcode Boxes */}
-                <div className="grid grid-cols-4 gap-3 w-full max-w-[240px]">
-                  {[0, 1, 2, 3].map((slot) => {
+                {/* 6 Passcode Boxes */}
+                <div className="grid grid-cols-6 gap-2 w-full max-w-[290px]">
+                  {[0, 1, 2, 3, 4, 5].map((slot) => {
                     const filled = entered[slot] !== undefined
                     return (
                       <motion.div
                         key={slot}
                         animate={filled ? { scale: [1, 1.15, 1] } : {}}
                         transition={{ duration: 0.2 }}
-                        className="h-12 sm:h-14 rounded-xl border-[3px] border-white bg-white/25 backdrop-blur-sm flex items-center justify-center shadow-inner"
+                        className="h-11 sm:h-12 rounded-xl border-[3px] border-white bg-white/25 backdrop-blur-sm flex items-center justify-center shadow-inner"
                       >
                         {filled && (
                           <motion.span
                             initial={{ scale: 0, rotate: -45 }}
                             animate={{ scale: 1, rotate: 0 }}
-                            className="text-2xl sm:text-3xl font-bold text-white drop-shadow select-none"
+                            className="text-xl sm:text-2xl font-bold text-white drop-shadow select-none"
                           >
                             ✻
                           </motion.span>
@@ -203,10 +203,10 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
                   ))}
                 </div>
 
-                {/* UNLOCK button appears when 4 digits entered (Slide 5!) */}
+                {/* UNLOCK button appears when 6 digits entered */}
                 <div className="h-12 flex items-center justify-center">
                   <AnimatePresence>
-                    {entered.length === 4 && (
+                    {entered.length === 6 && (
                       <motion.button
                         type="button"
                         initial={{ opacity: 0, scale: 0.7, y: 8 }}
@@ -225,7 +225,7 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
                 </div>
               </div>
 
-              {/* Subtle Hint & Customize PIN Pill */}
+              {/* Subtle Change PIN Pill (keeps passcode secret) */}
               <div className="mt-2 flex items-center gap-2">
                 <button
                   type="button"
@@ -233,7 +233,7 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
                   className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold text-sky-800 shadow-sm hover:bg-white transition cursor-pointer"
                 >
                   <KeyRound className="h-3 w-3 text-sky-600" />
-                  <span>Hint: {expectedCode} · Change PIN</span>
+                  <span>6-digit PIN · Change PIN</span>
                 </button>
               </div>
 
@@ -245,16 +245,16 @@ export function PasscodeLockScreen({ onUnlock }: PasscodeLockScreenProps) {
                 >
                   <input
                     type="text"
-                    maxLength={4}
+                    maxLength={6}
                     inputMode="numeric"
                     value={newPinInput}
-                    onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                    placeholder="4-digit PIN"
-                    className="w-24 text-xs text-sky-900 font-bold bg-transparent focus:outline-none text-center"
+                    onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="6-digit PIN"
+                    className="w-28 text-xs text-sky-900 font-bold bg-transparent focus:outline-none text-center"
                   />
                   <button
                     type="button"
-                    disabled={newPinInput.length !== 4}
+                    disabled={newPinInput.length !== 6}
                     onClick={() => {
                       savePasscode(newPinInput)
                       setExpectedCode(newPinInput)
