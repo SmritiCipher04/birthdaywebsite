@@ -109,7 +109,7 @@ export function DigitalCameraHeroPage({
                 </div>
               )}
               <span className="absolute bottom-1 right-1.5 text-[9px] font-mono bg-black/55 text-white px-1.5 py-0.5 rounded">
-                REC ●
+                13 DEC · REC ●
               </span>
             </div>
 

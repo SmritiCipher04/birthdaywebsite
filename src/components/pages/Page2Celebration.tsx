@@ -20,9 +20,8 @@ export function Page2Celebration({ onBackToHub, onNext }: Page2CelebrationProps)
 
   const allBlownOut = litCandles.every((c) => !c)
 
-  const now = new Date()
-  const monthName = now.toLocaleString('en-US', { month: 'long' })
-  const dayNum = now.getDate()
+  const monthName = 'December'
+  const dayNum = 13
 
   const blowOutSingle = (idx: number) => {
     if (!litCandles[idx]) return
