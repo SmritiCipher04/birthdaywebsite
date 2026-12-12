@@ -370,3 +370,237 @@ export function InteractiveFloatingLayer() {
     </div>
   )
 }
+
+/** Scattered Tiny Pastel Stars (matching Screenshot 1 & 2 backgrounds) */
+const MINI_STARS = [
+  { x: '6%', y: '10%', color: '#fbbf24', size: 16, rot: 12 },
+  { x: '16%', y: '18%', color: '#38bdf8', size: 14, rot: -18 },
+  { x: '10%', y: '78%', color: '#0284c7', size: 18, rot: 22 },
+  { x: '24%', y: '88%', color: '#facc15', size: 15, rot: -8 },
+  { x: '44%', y: '12%', color: '#7dd3fc', size: 16, rot: 15 },
+  { x: '46%', y: '62%', color: '#0ea5e9', size: 17, rot: -12 },
+  { x: '88%', y: '16%', color: '#fb7185', size: 15, rot: 20 },
+  { x: '92%', y: '74%', color: '#facc15', size: 16, rot: -15 },
+  { x: '62%', y: '86%', color: '#ffffff', size: 15, rot: 8 },
+]
+
+export function ScatteredStars() {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
+      {MINI_STARS.map((s, idx) => (
+        <motion.svg
+          key={idx}
+          width={s.size}
+          height={s.size}
+          viewBox="0 0 24 24"
+          style={{ left: s.x, top: s.y, rotate: s.rot }}
+          animate={{ scale: [1, 1.25, 1], opacity: [0.7, 1, 0.7] }}
+          transition={{ duration: 2.8 + (idx % 3) * 0.7, repeat: Infinity, delay: idx * 0.25 }}
+          className="absolute"
+        >
+          <polygon
+            points="12,2 15,9 22,9.5 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9.5 9,9"
+            fill={s.color}
+          />
+        </motion.svg>
+      ))}
+    </div>
+  )
+}
+
+/** Torn Sky-Blue Crumpled Paper Corners (matching Slides 6–15 in Screenshot 2) */
+export function TornPaperCorners() {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
+      <div
+        className="absolute -top-6 -left-6 w-36 sm:w-48 h-28 sm:h-36 bg-crumpled-sky opacity-90 shadow-md"
+        style={{ clipPath: 'polygon(0 0, 100% 0, 72% 48%, 38% 72%, 0 100%)' }}
+      />
+      <div
+        className="absolute -bottom-6 -right-6 w-40 sm:w-56 h-28 sm:h-36 bg-crumpled-sky opacity-90 shadow-md"
+        style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 100%, 35% 65%, 68% 35%)' }}
+      />
+    </div>
+  )
+}
+
+/** 16-Petal Scalloped Circular Frame (matching Screenshot 1 left frame!) */
+export function ScallopedCircleFrame({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
+  const petals = Array.from({ length: 16 })
+  return (
+    <div className={`relative inline-flex items-center justify-center p-5 ${className}`}>
+      {/* Scalloped Petals Ring */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        {petals.map((_, i) => (
+          <div
+            key={i}
+            style={{ transform: `rotate(${i * 22.5}deg) translateY(-43%)` }}
+            className="absolute w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-sky-300 border-2 border-white/80 shadow-sm"
+          />
+        ))}
+        <div className="absolute inset-4 rounded-full bg-sky-300 shadow-inner" />
+      </div>
+      {/* Inner Circular Canvas */}
+      <div className="relative z-10 w-52 h-52 sm:w-64 sm:h-64 rounded-full bg-gradient-to-br from-sky-50 via-white to-cyan-50 border-4 border-white shadow-xl overflow-hidden flex items-center justify-center">
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/** Cute Puppy Holding Bouquet of Flowers (Screenshot 1 & Slide 7) */
+export function CutePuppyWithFlowers({ size = 190 }: { size?: number }) {
+  return (
+    <motion.svg
+      width={size}
+      height={size}
+      viewBox="0 0 200 200"
+      fill="none"
+      animate={{ y: [0, -5, 0] }}
+      transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+      whileHover={{ scale: 1.07, rotate: -3 }}
+      className="select-none drop-shadow-md cursor-pointer"
+      aria-hidden="true"
+    >
+      {/* Soft Meadow & Sky */}
+      <ellipse cx="100" cy="170" rx="74" ry="18" fill="#bae6fd" opacity="0.65" />
+      {/* Puppy Body */}
+      <ellipse cx="108" cy="134" rx="34" ry="30" fill="#ffffff" stroke="#0c4a6e" strokeWidth="2.5" />
+      {/* Head */}
+      <ellipse cx="102" cy="86" rx="36" ry="30" fill="#ffffff" stroke="#0c4a6e" strokeWidth="2.5" />
+      {/* Floppy Ears */}
+      <ellipse cx="68" cy="92" rx="11" ry="24" transform="rotate(14 68 92)" fill="#7dd3fc" stroke="#0c4a6e" strokeWidth="2.5" />
+      <ellipse cx="136" cy="92" rx="11" ry="24" transform="rotate(-14 136 92)" fill="#7dd3fc" stroke="#0c4a6e" strokeWidth="2.5" />
+      {/* Cute Beret / Little Sky Bird on Head */}
+      <ellipse cx="104" cy="56" rx="16" ry="7" fill="#38bdf8" stroke="#0c4a6e" strokeWidth="2" />
+      <circle cx="104" cy="49" r="4" fill="#38bdf8" stroke="#0c4a6e" strokeWidth="1.5" />
+      {/* Eyes & Cheeks */}
+      <circle cx="90" cy="84" r="3.8" fill="#0c4a6e" />
+      <circle cx="114" cy="84" r="3.8" fill="#0c4a6e" />
+      <circle cx="89" cy="82.5" r="1.3" fill="#ffffff" />
+      <circle cx="113" cy="82.5" r="1.3" fill="#ffffff" />
+      <ellipse cx="81" cy="92" rx="5" ry="3" fill="#fbcfe8" />
+      <ellipse cx="123" cy="92" rx="5" ry="3" fill="#fbcfe8" />
+      {/* Nose & Smile */}
+      <ellipse cx="102" cy="93" rx="4.5" ry="3.2" fill="#0c4a6e" />
+      <path d="M96 99 Q102 105 108 99" stroke="#0c4a6e" strokeWidth="2.2" strokeLinecap="round" />
+      {/* Flower Bouquet */}
+      <g transform="translate(56, 108)">
+        <polygon points="18,22 46,22 32,54" fill="#e0f2fe" stroke="#0c4a6e" strokeWidth="2" />
+        <circle cx="18" cy="18" r="10" fill="#fbcfe8" stroke="#0c4a6e" strokeWidth="1.8" />
+        <circle cx="34" cy="12" r="11" fill="#bae6fd" stroke="#0c4a6e" strokeWidth="1.8" />
+        <circle cx="46" cy="20" r="10" fill="#fde68a" stroke="#0c4a6e" strokeWidth="1.8" />
+        <circle cx="18" cy="18" r="3.5" fill="#fde047" />
+        <circle cx="34" cy="12" r="3.5" fill="#fde047" />
+        <circle cx="46" cy="20" r="3.5" fill="#fb7185" />
+      </g>
+    </motion.svg>
+  )
+}
+
+/** Confused Puppy with ? (Slide 6: WRONG PASSCODE!) */
+export function ConfusedPuppy({ size = 160 }: { size?: number }) {
+  return (
+    <motion.svg
+      width={size}
+      height={size}
+      viewBox="0 0 180 180"
+      fill="none"
+      animate={{ rotate: [-3, 3, -3] }}
+      transition={{ duration: 2.2, repeat: Infinity }}
+      aria-hidden="true"
+    >
+      {/* Question Mark */}
+      <text x="64" y="42" fontSize="36" fontWeight="bold" fill="#ef4444" fontFamily="Fredoka, sans-serif">
+        ?
+      </text>
+      {/* Head */}
+      <ellipse cx="92" cy="100" rx="44" ry="36" fill="#ffffff" stroke="#0c4a6e" strokeWidth="3" />
+      <ellipse cx="52" cy="96" rx="13" ry="26" transform="rotate(18 52 96)" fill="#0c4a6e" />
+      <ellipse cx="132" cy="100" rx="12" ry="24" transform="rotate(-12 132 100)" fill="#7dd3fc" stroke="#0c4a6e" strokeWidth="2.5" />
+      {/* Confused Eyes */}
+      <circle cx="78" cy="96" r="4" fill="#0c4a6e" />
+      <circle cx="106" cy="96" r="4" fill="#0c4a6e" />
+      <path d="M72 86 L84 88" stroke="#0c4a6e" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M100 88 L112 85" stroke="#0c4a6e" strokeWidth="2.5" strokeLinecap="round" />
+      {/* Nose & Wavy Mouth */}
+      <ellipse cx="92" cy="107" rx="5.5" ry="3.8" fill="#0c4a6e" />
+      <path d="M84 118 Q92 114 100 118" stroke="#0c4a6e" strokeWidth="2.5" strokeLinecap="round" />
+      {/* Paws thinking */}
+      <ellipse cx="78" cy="144" rx="12" ry="10" fill="#ffffff" stroke="#0c4a6e" strokeWidth="2.5" />
+      <ellipse cx="108" cy="144" rx="12" ry="10" fill="#ffffff" stroke="#0c4a6e" strokeWidth="2.5" />
+    </motion.svg>
+  )
+}
+
+/** Fluffy Grumpy Puppy (Slide 8: SERIOUSLY?!? how dare you hmph) */
+export function GrumpyFluffyPuppy({ size = 165 }: { size?: number }) {
+  return (
+    <motion.svg
+      width={size}
+      height={size}
+      viewBox="0 0 180 180"
+      fill="none"
+      animate={{ x: [-2, 2, -2] }}
+      transition={{ duration: 0.45, repeat: Infinity }}
+      aria-hidden="true"
+    >
+      {/* Fluffy cloud body */}
+      <circle cx="90" cy="122" r="36" fill="#ffffff" stroke="#7dd3fc" strokeWidth="3" />
+      <circle cx="90" cy="78" r="40" fill="#ffffff" stroke="#7dd3fc" strokeWidth="3" />
+      {/* Ears */}
+      <ellipse cx="52" cy="74" rx="13" ry="22" transform="rotate(15 52 74)" fill="#e0f2fe" stroke="#7dd3fc" strokeWidth="2.5" />
+      <ellipse cx="128" cy="74" rx="13" ry="22" transform="rotate(-15 128 74)" fill="#e0f2fe" stroke="#7dd3fc" strokeWidth="2.5" />
+      {/* Little anger puff */}
+      <path d="M114 48 L120 42 M122 52 L128 48" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+      {/* Grumpy brows + cute eyes */}
+      <path d="M68 68 L82 74" stroke="#0c4a6e" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="M112 68 L98 74" stroke="#0c4a6e" strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx="76" cy="78" r="4" fill="#0c4a6e" />
+      <circle cx="104" cy="78" r="4" fill="#0c4a6e" />
+      {/* Nose & hmph pout */}
+      <ellipse cx="90" cy="87" rx="4.5" ry="3.2" fill="#0c4a6e" />
+      <path d="M84 96 Q90 92 96 96" stroke="#0c4a6e" strokeWidth="2.4" strokeLinecap="round" />
+    </motion.svg>
+  )
+}
+
+/** Happy Puppy inside Big Pastel Heart (Slide 9: That's a good boy 🌻) */
+export function HappyHeartPuppy({ size = 180 }: { size?: number }) {
+  return (
+    <motion.svg
+      width={size}
+      height={size}
+      viewBox="0 0 200 190"
+      fill="none"
+      animate={{ scale: [1, 1.05, 1] }}
+      transition={{ duration: 2, repeat: Infinity }}
+      aria-hidden="true"
+    >
+      {/* Big Pastel Sky/Blush Heart */}
+      <path
+        d="M100 172 C40 132, 16 94, 24 58 C30 30, 64 22, 88 42 L100 54 L112 42 C136 22, 170 30, 176 58 C184 94, 160 132, 100 172 Z"
+        fill="#bae6fd"
+        stroke="#ffffff"
+        strokeWidth="5"
+      />
+      {/* Happy Puppy Head */}
+      <ellipse cx="100" cy="100" rx="38" ry="33" fill="#fffbeb" stroke="#0c4a6e" strokeWidth="2.5" />
+      <ellipse cx="64" cy="88" rx="12" ry="22" transform="rotate(20 64 88)" fill="#7dd3fc" stroke="#0c4a6e" strokeWidth="2.2" />
+      <ellipse cx="136" cy="88" rx="12" ry="22" transform="rotate(-20 136 88)" fill="#7dd3fc" stroke="#0c4a6e" strokeWidth="2.2" />
+      <circle cx="86" cy="94" r="4" fill="#0c4a6e" />
+      <circle cx="114" cy="94" r="4" fill="#0c4a6e" />
+      <ellipse cx="100" cy="104" rx="5" ry="3.5" fill="#0c4a6e" />
+      {/* Happy tongue */}
+      <path d="M90 112 Q100 120 110 112" stroke="#0c4a6e" strokeWidth="2.5" strokeLinecap="round" />
+      <ellipse cx="100" cy="121" rx="6" ry="8" fill="#fb7185" stroke="#0c4a6e" strokeWidth="1.8" />
+    </motion.svg>
+  )
+}
+

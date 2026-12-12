@@ -6,14 +6,15 @@ import { TopScrapbookBar, BottomScrapbookDock, PAGES_META } from '@/components/N
 import { MediaStudioModal } from '@/components/MediaStudioModal'
 import { LightboxModal } from '@/components/LightboxModal'
 import { VideoPlayerModal } from '@/components/VideoPlayerModal'
-import { Page1Welcome } from '@/components/pages/Page1Welcome'
+import { PasscodeLockScreen } from '@/components/pages/PasscodeLockScreen'
+import { IntroPuppyFlow } from '@/components/pages/IntroPuppyFlow'
+import { DigitalCameraHeroPage } from '@/components/pages/DigitalCameraHeroPage'
+import { InteractiveItemHubPage } from '@/components/pages/InteractiveItemHubPage'
+import { MemoriesSearchPage } from '@/components/pages/MemoriesSearchPage'
+import { MusicAndVideosPage } from '@/components/pages/MusicAndVideosPage'
 import { Page2Celebration } from '@/components/pages/Page2Celebration'
-import { Page3WishesCollage } from '@/components/pages/Page3WishesCollage'
-import { Page4Memories } from '@/components/pages/Page4Memories'
-import { Page5SpecialMoments } from '@/components/pages/Page5SpecialMoments'
-import { Page6LittleMessage } from '@/components/pages/Page6LittleMessage'
-import { Page7FavoritePerson } from '@/components/pages/Page7FavoritePerson'
-import { Page8FinalSurprise } from '@/components/pages/Page8FinalSurprise'
+import { LetterTornPaperPage } from '@/components/pages/LetterTornPaperPage'
+import { FinalWishSurprisePage } from '@/components/pages/FinalWishSurprisePage'
 import { VideoItem } from '@/data/media'
 import { birthdayAudio } from '@/utils/sound'
 
@@ -40,6 +41,7 @@ const PAGE_VARIANTS = {
 
 function ScrapbookExperience() {
   const { photos } = useMedia()
+  const [isUnlocked, setIsUnlocked] = useState(false)
   const [pageIndex, setPageIndex] = useState(0)
   const [direction, setDirection] = useState(1)
   const [isOverview, setIsOverview] = useState(false)
@@ -58,10 +60,10 @@ function ScrapbookExperience() {
     [pageIndex]
   )
 
-  // Keyboard arrow page turns (when modals are closed)
+  // Keyboard arrow navigation when unlocked
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (lightboxIdx !== null || activeVideo !== null) return
+      if (!isUnlocked || lightboxIdx !== null || activeVideo !== null) return
       const tag = (e.target as HTMLElement)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA') return
       if (e.key === 'ArrowRight') goToPage(pageIndex + 1)
@@ -69,7 +71,7 @@ function ScrapbookExperience() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [pageIndex, goToPage, lightboxIdx, activeVideo])
+  }, [isUnlocked, pageIndex, goToPage, lightboxIdx, activeVideo])
 
   const openLightboxSafe = (idx: number) => {
     if (photos.length === 0) return
@@ -79,31 +81,52 @@ function ScrapbookExperience() {
   const renderCurrentPage = () => {
     switch (pageIndex) {
       case 0:
+        return <IntroPuppyFlow onContinue={() => goToPage(1)} />
+      case 1:
         return (
-          <Page1Welcome
-            onOpenSurprise={() => goToPage(1)}
+          <DigitalCameraHeroPage
+            onNext={() => goToPage(2)}
             onOpenLightbox={openLightboxSafe}
           />
         )
-      case 1:
-        return <Page2Celebration />
       case 2:
-        return <Page3WishesCollage />
+        return (
+          <InteractiveItemHubPage
+            onOpenMemories={() => goToPage(3)}
+            onOpenMusicVideos={() => goToPage(4)}
+            onOpenCake={() => goToPage(5)}
+            onOpenLetter={() => goToPage(6)}
+            onNext={() => goToPage(3)}
+          />
+        )
       case 3:
-        return <Page4Memories onOpenLightbox={openLightboxSafe} />
+        return (
+          <MemoriesSearchPage
+            onOpenLightbox={openLightboxSafe}
+            onSelectVideo={setActiveVideo}
+            onBackToHub={() => goToPage(2)}
+            onNext={() => goToPage(4)}
+          />
+        )
       case 4:
         return (
-          <Page5SpecialMoments
+          <MusicAndVideosPage
             onSelectVideo={setActiveVideo}
-            onOpenLightbox={openLightboxSafe}
+            onBackToHub={() => goToPage(2)}
+            onNext={() => goToPage(5)}
           />
         )
       case 5:
-        return <Page6LittleMessage onOpenLightbox={openLightboxSafe} />
+        return <Page2Celebration />
       case 6:
-        return <Page7FavoritePerson />
+        return (
+          <LetterTornPaperPage
+            onBackToHub={() => goToPage(2)}
+            onNext={() => goToPage(7)}
+          />
+        )
       case 7:
-        return <Page8FinalSurprise />
+        return <FinalWishSurprisePage onBackToHub={() => goToPage(2)} />
       default:
         return null
     }
@@ -114,16 +137,37 @@ function ScrapbookExperience() {
       <InteractiveFloatingLayer />
 
       <TopScrapbookBar
+        isUnlocked={isUnlocked}
         currentPage={pageIndex}
         isOverview={isOverview}
         onToggleOverview={() => setIsOverview((v) => !v)}
         onSelectPage={goToPage}
+        onLock={() => {
+          setIsUnlocked(false)
+          setIsOverview(false)
+          setPageIndex(0)
+        }}
       />
 
       <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3 sm:px-5 pt-5">
         <AnimatePresence mode="wait">
-          {isOverview ? (
-            /* 2x4 Reference Scrapbook Grid Overview! */
+          {!isUnlocked ? (
+            <motion.section
+              key="passcode-gate"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.03 }}
+              transition={{ duration: 0.35 }}
+              className="scrapbook-sheet rounded-[2rem] border-4 border-white overflow-hidden"
+            >
+              <PasscodeLockScreen
+                onUnlock={() => {
+                  setIsUnlocked(true)
+                  setPageIndex(0)
+                }}
+              />
+            </motion.section>
+          ) : isOverview ? (
             <motion.div
               key="overview-grid"
               initial={{ opacity: 0, scale: 0.96 }}
@@ -168,7 +212,6 @@ function ScrapbookExperience() {
               </div>
             </motion.div>
           ) : (
-            /* Active Interactive Scrapbook Sheet with Reactive Page Transitions */
             <div className="perspective-[1400px]">
               <AnimatePresence mode="wait" custom={direction}>
                 <motion.section
@@ -194,7 +237,7 @@ function ScrapbookExperience() {
         </AnimatePresence>
       </main>
 
-      {!isOverview && (
+      {isUnlocked && !isOverview && (
         <BottomScrapbookDock
           currentPage={pageIndex}
           onPrev={() => goToPage(pageIndex - 1)}
@@ -203,7 +246,6 @@ function ScrapbookExperience() {
         />
       )}
 
-      {/* Modals */}
       <MediaStudioModal />
       <LightboxModal
         photos={photos}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Flame, Sparkles, RotateCcw, CalendarHeart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { WashiTape, SkyRibbonBow } from '@/components/ScrapbookDecorations'
+import { WashiTape, SkyRibbonBow, ScatteredStars, TornPaperCorners } from '@/components/ScrapbookDecorations'
 import { birthdayAudio } from '@/utils/sound'
 import { fireGrandCelebration, fireSparkleBurst } from '@/utils/confetti'
 
@@ -44,12 +44,9 @@ export function Page2Celebration() {
   }
 
   return (
-    <div className="relative min-h-[540px] sm:min-h-[600px] p-6 sm:p-10 overflow-hidden flex flex-col justify-between">
-      {/* Left torn sky-floral paper strip (inspired by Reference Slide 3) */}
-      <div
-        className="hidden md:block absolute left-0 top-0 bottom-0 w-10 bg-gradient-to-b from-sky-200 via-cyan-100 to-sky-200 border-r-2 border-dashed border-white/90 opacity-85"
-        aria-hidden="true"
-      />
+    <div className="relative min-h-[540px] sm:min-h-[600px] bg-sky-stripes p-6 sm:p-10 overflow-hidden flex flex-col justify-between">
+      <ScatteredStars />
+      <TornPaperCorners />
 
       {/* Floating Interactive Sky Balloons */}
       <div className="flex justify-between items-start relative z-10 md:pl-8">

@@ -8,6 +8,7 @@ import {
   Images,
   LayoutGrid,
   Sparkles,
+  Lock,
 } from 'lucide-react'
 import { birthdayAudio } from '@/utils/sound'
 import { useMedia } from '@/context/MediaContext'
@@ -19,28 +20,32 @@ export interface PageMeta {
 }
 
 export const PAGES_META: PageMeta[] = [
-  { id: 0, title: 'Welcome', emoji: '🎀' },
-  { id: 1, title: 'Celebration', emoji: '🎂' },
-  { id: 2, title: 'Wishes Note', emoji: '🩵' },
-  { id: 3, title: 'Our Memories', emoji: '📸' },
-  { id: 4, title: 'Special Moments', emoji: '🎬' },
-  { id: 5, title: 'Little Message', emoji: '💌' },
-  { id: 6, title: 'Favorite Person', emoji: '✨' },
-  { id: 7, title: 'Final Surprise', emoji: '🎁' },
+  { id: 0, title: 'Surprise?', emoji: '🐶' },
+  { id: 1, title: 'Camera Hero', emoji: '📷' },
+  { id: 2, title: 'Open Items', emoji: '✨' },
+  { id: 3, title: 'Memories', emoji: '🔍' },
+  { id: 4, title: 'Song & Clips', emoji: '📼' },
+  { id: 5, title: 'Cake & Wish', emoji: '🎂' },
+  { id: 6, title: 'Letter', emoji: '💌' },
+  { id: 7, title: 'Final Gift', emoji: '🎁' },
 ]
 
 interface TopBarProps {
+  isUnlocked: boolean
   currentPage: number
   isOverview: boolean
   onToggleOverview: () => void
   onSelectPage: (idx: number) => void
+  onLock: () => void
 }
 
 export function TopScrapbookBar({
+  isUnlocked,
   currentPage,
   isOverview,
   onToggleOverview,
   onSelectPage,
+  onLock,
 }: TopBarProps) {
   const [musicPlaying, setMusicPlaying] = useState(false)
   const { setStudioOpen, photos, videos } = useMedia()
@@ -52,10 +57,10 @@ export function TopScrapbookBar({
   return (
     <header className="sticky top-3 z-40 mx-auto max-w-5xl px-3 sm:px-4">
       <div className="glass-sky rounded-full px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
-        {/* Brand */}
         <button
           type="button"
           onClick={() => {
+            if (!isUnlocked) return
             birthdayAudio.playPageTurn()
             onSelectPage(0)
           }}
@@ -67,48 +72,66 @@ export function TopScrapbookBar({
           </span>
         </button>
 
-        {/* Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-sky-100/90 px-3 py-1 text-xs font-bold text-sky-700">
-            <Sparkles className="h-3.5 w-3.5 text-sky-500" />
-            {PAGES_META[currentPage]?.emoji} {PAGES_META[currentPage]?.title} ({currentPage + 1}/{PAGES_META.length})
-          </span>
+          {isUnlocked && (
+            <>
+              <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-sky-100/90 px-3 py-1 text-xs font-bold text-sky-700">
+                <Sparkles className="h-3.5 w-3.5 text-sky-500" />
+                {PAGES_META[currentPage]?.emoji} {PAGES_META[currentPage]?.title} ({currentPage + 1}/{PAGES_META.length})
+              </span>
 
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.94 }}
-            onClick={() => {
-              birthdayAudio.playPop(640)
-              setStudioOpen(true)
-            }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-sky-700 border border-sky-200 shadow-sm hover:bg-sky-50 transition cursor-pointer"
-          >
-            <Images className="h-3.5 w-3.5 text-sky-500" />
-            <span className="hidden sm:inline">Add Photos/Videos</span>
-            <span className="rounded-full bg-sky-100 px-1.5 py-0.5 text-[10px] text-sky-700">
-              {photos.length + videos.length}
-            </span>
-          </motion.button>
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.94 }}
+                onClick={() => {
+                  birthdayAudio.playPop(640)
+                  setStudioOpen(true)
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-sky-700 border border-sky-200 shadow-sm hover:bg-sky-50 transition cursor-pointer"
+              >
+                <Images className="h-3.5 w-3.5 text-sky-500" />
+                <span className="hidden sm:inline">Add Photos/Videos</span>
+                <span className="rounded-full bg-sky-100 px-1.5 py-0.5 text-[10px] text-sky-700">
+                  {photos.length + videos.length}
+                </span>
+              </motion.button>
 
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.94 }}
-            onClick={() => {
-              birthdayAudio.playPop(580)
-              onToggleOverview()
-            }}
-            aria-label="Toggle all pages overview"
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold border shadow-sm transition cursor-pointer ${
-              isOverview
-                ? 'bg-sky-500 text-white border-sky-500'
-                : 'bg-white text-sky-700 border-sky-200 hover:bg-sky-50'
-            }`}
-          >
-            <LayoutGrid className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{isOverview ? 'Back to Book' : 'All Pages'}</span>
-          </motion.button>
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.94 }}
+                onClick={() => {
+                  birthdayAudio.playPop(580)
+                  onToggleOverview()
+                }}
+                aria-label="Toggle all pages overview"
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold border shadow-sm transition cursor-pointer ${
+                  isOverview
+                    ? 'bg-sky-500 text-white border-sky-500'
+                    : 'bg-white text-sky-700 border-sky-200 hover:bg-sky-50'
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{isOverview ? 'Back' : 'All Pages'}</span>
+              </motion.button>
+
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.92 }}
+                onClick={() => {
+                  birthdayAudio.playPop(500)
+                  onLock()
+                }}
+                title="Lock scrapbook"
+                aria-label="Lock scrapbook"
+                className="inline-flex items-center justify-center rounded-full bg-white p-1.5 text-sky-700 border border-sky-200 shadow-sm hover:bg-sky-50 cursor-pointer"
+              >
+                <Lock className="h-3.5 w-3.5" />
+              </motion.button>
+            </>
+          )}
 
           <motion.button
             type="button"
@@ -166,7 +189,6 @@ export function BottomScrapbookDock({
           <span className="hidden sm:inline">Previous</span>
         </motion.button>
 
-        {/* Interactive Page Pills */}
         <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5 px-1">
           {PAGES_META.map((p, idx) => {
             const active = idx === currentPage
