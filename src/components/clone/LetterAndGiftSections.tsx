@@ -476,35 +476,46 @@ export function BonusGiftSection({ onNext }: { onNext: () => void }) {
                     }}
                     className="w-full accent-sky-500 cursor-pointer h-1.5 rounded-lg"
                   />
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={toggleVideoPlay}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-sky-500 px-4 py-1.5 text-xs font-bold text-white shadow hover:bg-sky-600 cursor-pointer"
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={toggleVideoPlay}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-sky-500 px-4 py-1.5 text-xs font-bold text-white shadow hover:bg-sky-600 cursor-pointer"
+                      >
+                        {videoPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 ml-0.5" />}
+                        {videoPlaying ? 'Pause' : 'Play Video'}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={videoMuted ? 'Unmute video' : 'Mute video'}
+                        onClick={() => {
+                          if (!videoRef.current) return
+                          videoRef.current.muted = !videoRef.current.muted
+                          setVideoMuted(videoRef.current.muted)
+                        }}
+                        className="rounded-full bg-white p-1.5 text-sky-700 border border-sky-200 cursor-pointer"
+                      >
+                        {videoMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Fullscreen video"
+                        onClick={() => videoRef.current?.requestFullscreen?.()}
+                        className="rounded-full bg-white p-1.5 text-sky-700 border border-sky-200 cursor-pointer"
+                      >
+                        <Maximize2 className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    <a
+                      href={currentVideo.src}
+                      download={`${(currentVideo.title || 'jay-surprise-video').replace(/\s+/g, '-')}.mp4`}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-sky-700 border border-sky-200 shadow-sm hover:bg-sky-50 cursor-pointer transition"
                     >
-                      {videoPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 ml-0.5" />}
-                      {videoPlaying ? 'Pause' : 'Play Video'}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={videoMuted ? 'Unmute video' : 'Mute video'}
-                      onClick={() => {
-                        if (!videoRef.current) return
-                        videoRef.current.muted = !videoRef.current.muted
-                        setVideoMuted(videoRef.current.muted)
-                      }}
-                      className="rounded-full bg-white p-1.5 text-sky-700 border border-sky-200 cursor-pointer"
-                    >
-                      {videoMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Fullscreen video"
-                      onClick={() => videoRef.current?.requestFullscreen?.()}
-                      className="rounded-full bg-white p-1.5 text-sky-700 border border-sky-200 cursor-pointer"
-                    >
-                      <Maximize2 className="h-4 w-4" />
-                    </button>
+                      <Download className="h-3.5 w-3.5 text-sky-500" />
+                      Download Video
+                    </a>
                   </div>
                 </div>
               </div>
